@@ -12,8 +12,8 @@ Out of scope: other animals, veterinary diagnosis and treatment, live-animal sal
 
 | Item | Count |
 |---|---|
-| Classes | 54 (5 defined classes) |
-| Object properties | 30 (6 inferred only) |
+| Classes | 49 (3 defined classes) |
+| Object properties | 31 (6 inferred only) |
 | Data properties | 11 (2 inferred only) |
 | SWRL rules | 27 |
 | Individuals | 71 (value individuals + sample data) |
@@ -23,21 +23,21 @@ Out of scope: other animals, veterinary diagnosis and treatment, live-animal sal
 ```
 owl:Thing
 ├── Product
-│   ├── PetFood ── DryFood, WetFood, Treat, PrescriptionDiet
+│   ├── PetFood ── DryFood, WetFood, Treat, MedicalFood
 │   │              (defined: GrainFreeFood, SeniorFood, WeightControlFood)
 │   ├── Accessory ── Toy, Bed, Bowl, CollarAndLeash
 │   ├── GroomingProduct ── Shampoo, Brush
-│   ├── HealthCareProduct ── Supplement, FleaAndTickControl
-│   └── (defined: CatProduct, DogProduct)
-├── Pet ── Cat, Dog
-├── Pet_characteristics
+│   └── HealthCareProduct ── Supplement, PestControlProduct
+├── Pet
+├── PetCharacteristics
+│   ├── AnimalCategory     (individuals: Cat, Dog)
+│   ├── Breeds             (individuals: persian, labrador, ...)
 │   ├── LifeStage, PetSize, CoatType
-│   ├── Breed ── CatBreed, DogBreed
 │   └── Lifestyle ── LivingEnvironment, ActivityLevel
 ├── HealthCondition
 │   └── FoodAllergy, DigestiveCondition, WeightCondition, SkinAndCoatCondition,
 │       UrinaryCondition, JointCondition, DentalCondition
-├── Ingredient ── ProteinSource, Grain, VegetableAndFruit, Additive
+├── Ingredient ── Meat, Grain, VegetableAndFruit, Additive
 ├── Brand
 └── Person
     ├── Customer
