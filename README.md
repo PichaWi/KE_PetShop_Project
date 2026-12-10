@@ -12,10 +12,10 @@ Out of scope: other animals, veterinary diagnosis and treatment, live-animal sal
 
 | Item | Count |
 |---|---|
-| Classes | 53 (5 defined classes) |
-| Object properties | 27 (6 inferred only) |
+| Classes | 54 (5 defined classes) |
+| Object properties | 30 (6 inferred only) |
 | Data properties | 11 (2 inferred only) |
-| SWRL rules | 28 |
+| SWRL rules | 27 |
 | Individuals | 71 (value individuals + sample data) |
 
 ## Class hierarchy
@@ -39,7 +39,9 @@ owl:Thing
 │       UrinaryCondition, JointCondition, DentalCondition
 ├── Ingredient ── ProteinSource, Grain, VegetableAndFruit, Additive
 ├── Brand
-└── Person ── StoreManager, Cashier
+└── Person
+    ├── Customer
+    └── Staff ── StoreManager, Cashier
 ```
 
 Health conditions and pet characteristics are modeled as **individuals** inside category classes. For example, `hairball` is an individual of `DigestiveCondition`, and `indoor` is an individual of `LivingEnvironment`. This lets SWRL rules refer to them directly.

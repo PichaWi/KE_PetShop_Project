@@ -42,7 +42,9 @@ The ontology models the products sold in a pet shop and the pets they are meant 
 
 **Breed carries domain knowledge.** Each breed individual states its coat type, its size (for dog breeds) and the conditions it is predisposed to. A user only enters a pet's breed, and the reasoner derives the rest.
 
-**Inferred-only properties.** Six object properties and two data properties are never asserted by hand. They are filled only by SWRL rules: `hasRiskOf`, `isSuitableForPet`, `matchesLifeStageOf`, `matchesLifestyleOf`, `recommendedForPet`, `isUnsafeFor`, `hasRER` and `hasDailyCalorieNeed`.
+**Inferred-only properties.** Six object properties and two data properties are never asserted by hand. They are filled only by SWRL rules: `hasRiskOf`, `forPetName`, `matchesLifeStageOf`, `matchesLifestyleOf`, `recommendedForPet`, `isUnsafeFor`, `hasRER` and `hasDailyCalorieNeed`.
+
+**Two species properties.** `isSuitableFor` is entered by hand and points to a species reference (`cat_generic`, `dog_generic`): "this product is for cats". `forPetName` is inferred by rules 15–16 and points to a specific pet: "this product suits Mali". CatProduct and DogProduct are defined with `isSuitableFor`, so they still classify products correctly when no sample pets exist. A product for both species is classified into both classes.
 
 **Simple vs. complex questions.** A simple competency question is answered from asserted facts with SPARQL alone. A complex question needs SWRL rules to infer new facts first; with the reasoner off, its query returns nothing.
 
@@ -107,7 +109,6 @@ All seven top-level classes are mutually disjoint.
 | Lifestyle | Pet_characteristics | How the pet lives day to day |
 | LivingEnvironment | Lifestyle | Indoor or outdoor |
 | ActivityLevel | Lifestyle | How active the pet is |
-| NeuterStatus | Lifestyle | Neutered or intact; affects calorie need |
 
 ### 3.5 HealthCondition
 
@@ -136,10 +137,10 @@ All seven subclasses are mutually disjoint. The conditions themselves are indivi
 
 | Class | Description |
 |---|---|
-| Staff | Person who is working in pet shop |
-| StoreManager | Manages the shop, product range and staff |
-| Cashier | Handles payment and sales at the counter |
-| Customer | Person who come to use services |
+| Staff | A person who works in the pet shop |
+| StoreManager | Staff member who manages the shop, product range and staff |
+| Cashier | Staff member who handles payment and sales at the counter |
+| Customer | A person who buys products for their pets |
 
 ### 3.8 Defined classes
 
@@ -195,7 +196,7 @@ Each group is declared `DifferentIndividuals`, so two values in the same group c
 
 ### 4.4 Breeds
 
-| Breed | Class | breedCoatType | breedSize | isPredisposedTo |
+| Breed | Class | breedCoatType | hasPetSize | isPredisposedTo |
 |---|---|---|---|---|
 | persian | CatBreed | longHair | | kidneyDisease, hairball |
 | maineCoon | CatBreed | longHair | | hipDysplasia |
@@ -229,7 +230,7 @@ Each group is declared `DifferentIndividuals`, so two values in the same group c
 
 | Property | Domain | Range | Characteristics | Description |
 |---|---|---|---|---|
-| isSuitableForPet | Product | Pet | | Species the product is designed for |
+| isSuitableFor | Product | Pet | | Species the product is designed for (`cat_generic`, `dog_generic`) |
 | hasBrand | Product | Brand | Functional | Brand that makes the product |
 | goesWellWith | Product | Product | Symmetric | Products sold or used together |
 | isRecommendedFor | Product | HealthCondition | | Condition the product helps manage |
@@ -238,7 +239,7 @@ Each group is declared `DifferentIndividuals`, so two values in the same group c
 | targetsCharacteristic | Product | Pet_characteristics | Super-property | Characteristic a product is designed for |
 | targetsLifeStage | Product | LifeStage | Sub-property of targetsCharacteristic | Life stage a product is made for |
 | isSuitableForSize | Product | PetSize | Sub-property of targetsCharacteristic | Pet size a product fits |
-| targetsLifestyle | Product | Lifestyle | Sub-property of targetsCharacteristic | Lifestyle a product is made for, such as indoor or neutered |
+| targetsLifeStyle | Product | Lifestyle | Sub-property of targetsCharacteristic | Lifestyle a product is made for, such as indoor or low activity |
 
 ### 5.2 Pet properties
 
@@ -252,13 +253,15 @@ Each group is declared `DifferentIndividuals`, so two values in the same group c
 | hasLivingEnvironment | Pet | LivingEnvironment | Functional, sub-property of hasCharacteristic | Indoor or outdoor |
 | hasActivityLevel | Pet | ActivityLevel | Functional, sub-property of hasCharacteristic | Activity level |
 | hasCondition | Pet | HealthCondition | | A diagnosed condition, including food allergies |
+| owns | Customer | Pet | Inverse of isOwnedBy | A pet owned by the customer |
+| isOwnedBy | Pet | Customer | Inverse of owns | The customer who owns the pet |
 
 ### 5.3 Knowledge properties
 
 | Property | Domain | Range | Description |
 |---|---|---|---|
 | breedCoatType | Breed | CoatType | Typical coat of the breed |
-| breedSize | Breed | PetSize | Typical size of the dog breed |
+| hasPetSize | Breed | PetSize | Functional | Typical size of the breed |
 | isPredisposedTo | Breed | HealthCondition | Conditions the breed is prone to |
 | triggeredBy | FoodAllergy | Ingredient | Ingredient that causes the allergy |
 
@@ -268,11 +271,12 @@ These are filled by SWRL rules and must never be asserted by hand.
 
 | Property | Domain | Range | Filled by | Meaning |
 |---|---|---|---|---|
-| hasRiskOf | Pet | HealthCondition | R3 | Pet is at risk of the condition |
-| matchesLifeStageOf | PetFood | Pet | R5 | Food targets the pet's current life stage |
-| matchesLifestyleOf | Product | Pet | R5 | Product targets the pet's environment, activity or neuter status |
-| recommendedForPet | Product | Pet | R6 | Product addresses a condition or risk of the pet |
-| isUnsafeFor | PetFood | Pet | R7 | Food contains an ingredient the pet is allergic to |
+| hasRiskOf | Pet | HealthCondition | 12, 13, 14 | Pet is at risk of the condition |
+| forPetName | Product | Pet | 15, 16 | The specific pet (for example Mali or Buddy) a product suits, inferred from `isSuitableFor` and the pet's species |
+| matchesLifeStageOf | PetFood | Pet | 17 | Food targets the pet's current life stage |
+| matchesLifestyleOf | Product | Pet | 18, 19 | Product targets the pet's living environment or activity level |
+| recommendedForPet | Product | Pet | 20, 21 | Product addresses a condition or risk of the pet |
+| isUnsafeFor | PetFood | Pet | 22 | Food contains an ingredient the pet is allergic to |
 
 ---
 
@@ -290,112 +294,152 @@ These are filled by SWRL rules and must never be asserted by hand.
 | hasBodyWeight | Pet | xsd:decimal | Functional | Pet's body weight in kg |
 | hasRER | Pet | xsd:decimal | Inferred only | Resting energy requirement in kcal per day |
 | hasDailyCalorieNeed | Pet | xsd:decimal | Inferred only | Daily energy requirement in kcal per day |
-| hasNeuterStatus | Pet | xsd:boolean | | True if pet is neutered |
+| hasNeuterStatus | Pet | xsd:boolean | | True if the pet is neutered; used by the obesity and calorie rules |
 
 ---
 
 ## 7. SWRL rules
 
-The ontology contains 28 rules in eight groups. Run them with **Pellet**; HermiT does not support the `swrlb:` built-ins.
+The ontology contains 27 rules. Each rule has a name (`rdfs:label`) and an explanation (`rdfs:comment`), both visible in SWRLTab. The number at the start of each name keeps the rules in order. Run them with **Pellet**; HermiT does not support the `swrlb:` built-ins.
 
-### R1. Breed to coat type and size (2 rules)
+**Warning:** when a class, property or individual is deleted in Protégé, every rule that uses it is deleted too, without notice. Check the rule count in SWRLTab after any deletion.
 
-The pet inherits coat type and size from its breed.
+| Rule | What it does |
+|---|---|
+| 01_CoatTypeFromBreed | A pet inherits the coat type of its breed. |
+| 02_SizeFromBreed | A pet inherits the size of its breed. |
+| 03_JuvenileByAge | Any pet under 1 year old is juvenile. |
+| 04_CatAdultByAge | A cat aged 1 to 6 is adult. |
+| 05_CatSeniorByAge | A cat aged 7 or more is senior. |
+| 06_SmallDogAdultByAge | A small dog aged 1 to 7 is adult. |
+| 07_SmallDogSeniorByAge | A small dog aged 8 or more is senior. |
+| 08_MediumDogAdultByAge | A medium dog aged 1 to 6 is adult. |
+| 09_MediumDogSeniorByAge | A medium dog aged 7 or more is senior. |
+| 10_LargeDogAdultByAge | A large dog aged 1 to 5 is adult. |
+| 11_LargeDogSeniorByAge | A large dog aged 6 or more is senior. |
+| 12_RiskFromBreed | A pet inherits the health risks its breed is predisposed to. |
+| 13_ObesityRiskFromLifestyle | An indoor, neutered, low-activity pet is at risk of obesity. |
+| 14_HairballRiskLongHairIndoorCat | A long-haired indoor cat is at risk of hairballs. |
+| 15_ProductSuitableForCat | A cat product is suitable for every cat. |
+| 16_ProductSuitableForDog | A dog product is suitable for every dog. |
+| 17_FoodMatchesLifeStage | A suitable food that targets the pet's current life stage matches it. |
+| 18_ProductMatchesEnvironment | A suitable product that targets the pet's living environment matches its lifestyle. |
+| 19_ProductMatchesActivityLevel | A suitable product that targets the pet's activity level matches its lifestyle. |
+| 20_RecommendForCondition | A suitable product that treats a condition the pet has is recommended. |
+| 21_RecommendForRisk | A suitable product that addresses a risk the pet has is recommended. |
+| 22_UnsafeFoodForAllergy | A food containing an ingredient that triggers the pet's allergy is unsafe. |
+| 23_CalculateRER | Resting energy requirement: RER = 30 x body weight (kg) + 70. |
+| 24_DailyCalorieNeuteredDog | Daily calorie need of a neutered dog = RER x 1.6. |
+| 25_DailyCalorieIntactDog | Daily calorie need of an intact dog = RER x 1.8. |
+| 26_DailyCalorieNeuteredCat | Daily calorie need of a neutered cat = RER x 1.2. |
+| 27_DailyCalorieIntactCat | Daily calorie need of an intact cat = RER x 1.4. |
+
+### Breed to coat type and size (rules 01–02)
+
+The pet inherits coat type and size from its breed, so the user only enters the breed.
 
 ```
+# 01_CoatTypeFromBreed
 hasBreed(?p, ?b) ^ breedCoatType(?b, ?c) -> hasCoatType(?p, ?c)
-hasBreed(?p, ?b) ^ breedSize(?b, ?s) -> hasSize(?p, ?s)
+# 02_SizeFromBreed
+hasBreed(?p, ?b) ^ hasPetSize(?b, ?s) -> hasSize(?p, ?s)
 ```
 
-### R2. Life stage from age, species and size (9 rules)
+### Life stage from age, species and size (rules 03–11)
 
-Larger dogs age faster, so they become senior earlier. The cut-off ages are approximate.
-
-| Pet | Juvenile | Adult | Senior |
-|---|---|---|---|
-| Cat | under 1 | 1 to 6 | 7 and above |
-| Small dog | under 1 | 1 to 7 | 8 and above |
-| Medium dog | under 1 | 1 to 6 | 7 and above |
-| Large dog | under 1 | 1 to 5 | 6 and above |
+Larger dogs age faster, so they become senior earlier. Cut-off ages are approximate. A dog's life stage depends on its size, which comes from its breed (rule 02), so these rules show chained inference.
 
 ```
+# 03_JuvenileByAge
 Pet(?p) ^ hasAge(?p, ?a) ^ swrlb:lessThan(?a, 1) -> hasLifeStage(?p, juvenile)
+# 04_CatAdultByAge
 Cat(?p) ^ hasAge(?p, ?a) ^ swrlb:greaterThanOrEqual(?a, 1) ^ swrlb:lessThan(?a, 7) -> hasLifeStage(?p, adult)
+# 05_CatSeniorByAge
 Cat(?p) ^ hasAge(?p, ?a) ^ swrlb:greaterThanOrEqual(?a, 7) -> hasLifeStage(?p, senior)
+# 06_SmallDogAdultByAge
 Dog(?p) ^ hasSize(?p, small) ^ hasAge(?p, ?a) ^ swrlb:greaterThanOrEqual(?a, 1) ^ swrlb:lessThan(?a, 8) -> hasLifeStage(?p, adult)
+# 07_SmallDogSeniorByAge
 Dog(?p) ^ hasSize(?p, small) ^ hasAge(?p, ?a) ^ swrlb:greaterThanOrEqual(?a, 8) -> hasLifeStage(?p, senior)
+# 08_MediumDogAdultByAge
 Dog(?p) ^ hasSize(?p, medium) ^ hasAge(?p, ?a) ^ swrlb:greaterThanOrEqual(?a, 1) ^ swrlb:lessThan(?a, 7) -> hasLifeStage(?p, adult)
+# 09_MediumDogSeniorByAge
 Dog(?p) ^ hasSize(?p, medium) ^ hasAge(?p, ?a) ^ swrlb:greaterThanOrEqual(?a, 7) -> hasLifeStage(?p, senior)
+# 10_LargeDogAdultByAge
 Dog(?p) ^ hasSize(?p, large) ^ hasAge(?p, ?a) ^ swrlb:greaterThanOrEqual(?a, 1) ^ swrlb:lessThan(?a, 6) -> hasLifeStage(?p, adult)
+# 11_LargeDogSeniorByAge
 Dog(?p) ^ hasSize(?p, large) ^ hasAge(?p, ?a) ^ swrlb:greaterThanOrEqual(?a, 6) -> hasLifeStage(?p, senior)
 ```
 
-A dog's life stage depends on its size, and its size depends on its breed (R1). So these rules show chained inference.
+### Health risks (rules 12–14)
 
-### R3. Health risks (3 rules)
+Risk comes from the breed, from lifestyle (indoor, neutered, low activity), or from coat type plus environment.
 
 ```
+# 12_RiskFromBreed
 hasBreed(?p, ?b) ^ isPredisposedTo(?b, ?c) -> hasRiskOf(?p, ?c)
-Pet(?p) ^ hasLivingEnvironment(?p, indoor) ^ hasNeuterStatus(?p, neutered) ^ hasActivityLevel(?p, lowActivity) -> hasRiskOf(?p, obesity)
+# 13_ObesityRiskFromLifestyle
+Pet(?p) ^ hasLivingEnvironment(?p, indoor) ^ hasNeuterStatus(?p, true) ^ hasActivityLevel(?p, lowActivity) -> hasRiskOf(?p, obesity)
+# 14_HairballRiskLongHairIndoorCat
 Cat(?p) ^ hasCoatType(?p, longHair) ^ hasLivingEnvironment(?p, indoor) -> hasRiskOf(?p, hairball)
 ```
 
-1. A pet inherits the risks of its breed.
-2. An indoor, neutered, low-activity pet is at risk of obesity.
-3. A long-haired indoor cat is at risk of hairballs. Coat type comes from R1.
+### Species match (rules 15–16)
 
-### R4. Species match (2 rules)
+Links each product to every individual pet of the right species.
 
 ```
-Cat(?p) ^ isSuitableFor(?x, ?s) ^ Cat(?s) -> isSuitableForPet(?x, ?p)
-Dog(?p) ^ isSuitableFor(?x, ?s) ^ Dog(?s) -> isSuitableForPet(?x, ?p)
+# 15_ProductSuitableForCat
+Cat(?p) ^ isSuitableFor(?x, ?s) ^ Cat(?s) -> forPetName(?x, ?p)
+# 16_ProductSuitableForDog
+Dog(?p) ^ isSuitableFor(?x, ?s) ^ Dog(?s) -> forPetName(?x, ?p)
 ```
 
-### R5. Life stage and lifestyle match (4 rules)
+### Life stage and lifestyle match (rules 17–19)
 
 ```
-PetFood(?f) ^ isSuitableForPet(?f, ?p) ^ hasLifeStage(?p, ?l) ^ targetsLifeStage(?f, ?l) -> matchesLifeStageOf(?f, ?p)
-isSuitableForPet(?x, ?p) ^ hasLivingEnvironment(?p, ?e) ^ targetsLifestyle(?x, ?e) -> matchesLifestyleOf(?x, ?p)
-isSuitableForPet(?x, ?p) ^ hasNeuterStatus(?p, ?n) ^ targetsLifestyle(?x, ?n) -> matchesLifestyleOf(?x, ?p)
-isSuitableForPet(?x, ?p) ^ hasActivityLevel(?p, ?v) ^ targetsLifestyle(?x, ?v) -> matchesLifestyleOf(?x, ?p)
+# 17_FoodMatchesLifeStage
+PetFood(?f) ^ forPetName(?f, ?p) ^ hasLifeStage(?p, ?l) ^ targetsLifeStage(?f, ?l) -> matchesLifeStageOf(?f, ?p)
+# 18_ProductMatchesEnvironment
+forPetName(?x, ?p) ^ hasLivingEnvironment(?p, ?e) ^ targetsLifeStyle(?x, ?e) -> matchesLifestyleOf(?x, ?p)
+# 19_ProductMatchesActivityLevel
+forPetName(?x, ?p) ^ hasActivityLevel(?p, ?v) ^ targetsLifeStyle(?x, ?v) -> matchesLifestyleOf(?x, ?p)
 ```
 
-### R6. Recommendation (2 rules)
+### Recommendation (rules 20–21)
 
-A product is recommended for a pet when it is the right species and addresses a condition the pet has or is at risk of.
-
-```
-isSuitableForPet(?x, ?p) ^ hasCondition(?p, ?c) ^ isRecommendedFor(?x, ?c) -> recommendedForPet(?x, ?p)
-isSuitableForPet(?x, ?p) ^ hasRiskOf(?p, ?c) ^ isRecommendedFor(?x, ?c) -> recommendedForPet(?x, ?p)
-```
-
-### R7. Allergy safety (1 rule)
+A product is recommended when it suits the species and addresses a condition the pet has or is at risk of.
 
 ```
-isSuitableForPet(?f, ?p) ^ hasCondition(?p, ?a) ^ FoodAllergy(?a) ^ triggeredBy(?a, ?i) ^ hasIngredient(?f, ?i) -> isUnsafeFor(?f, ?p)
+# 20_RecommendForCondition
+forPetName(?x, ?p) ^ hasCondition(?p, ?c) ^ isRecommendedFor(?x, ?c) -> recommendedForPet(?x, ?p)
+# 21_RecommendForRisk
+forPetName(?x, ?p) ^ hasRiskOf(?p, ?c) ^ isRecommendedFor(?x, ?c) -> recommendedForPet(?x, ?p)
 ```
 
-`hasMainProtein` is a sub-property of `hasIngredient`, so the reasoner also catches a food whose *main protein* triggers the allergy.
+### Allergy safety (rule 22)
 
-SWRL cannot express negation ("does not contain"). The rule therefore infers which foods are *unsafe*, and the query removes them with SPARQL `FILTER NOT EXISTS`.
-
-### R8. Daily calorie need (5 rules)
-
-Resting energy requirement (RER) uses the linear formula RER = 30 × body weight (kg) + 70, valid for pets of about 2 to 45 kg. It is used instead of 70 × BW^0.75 because Pellet does not support the `swrlb:pow` built-in. The daily need is RER times a factor. The factors are approximate values for healthy adult pets.
-
-| Pet | Factor |
-|---|---|
-| Neutered dog | 1.6 |
-| Intact dog | 1.8 |
-| Neutered cat | 1.2 |
-| Intact cat | 1.4 |
+`hasMainProtein` is a sub-property of `hasIngredient`, so the main protein is also checked. SWRL cannot express negation, so the rule infers what is *unsafe* and the query removes it with `FILTER NOT EXISTS`.
 
 ```
+# 22_UnsafeFoodForAllergy
+forPetName(?f, ?p) ^ hasCondition(?p, ?a) ^ FoodAllergy(?a) ^ triggeredBy(?a, ?i) ^ hasIngredient(?f, ?i) -> isUnsafeFor(?f, ?p)
+```
+
+### Daily calorie need (rules 23–27)
+
+RER = 30 × body weight (kg) + 70, valid for about 2 to 45 kg; used because Pellet does not support `swrlb:pow`. The daily need is RER times an approximate factor for healthy adult pets.
+
+```
+# 23_CalculateRER
 Pet(?p) ^ hasBodyWeight(?p, ?w) ^ swrlb:multiply(?x, ?w, 30) ^ swrlb:add(?r, ?x, 70) -> hasRER(?p, ?r)
-Dog(?p) ^ hasNeuterStatus(?p, neutered) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.6) -> hasDailyCalorieNeed(?p, ?m)
-Dog(?p) ^ hasNeuterStatus(?p, intact) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.8) -> hasDailyCalorieNeed(?p, ?m)
-Cat(?p) ^ hasNeuterStatus(?p, neutered) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.2) -> hasDailyCalorieNeed(?p, ?m)
-Cat(?p) ^ hasNeuterStatus(?p, intact) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.4) -> hasDailyCalorieNeed(?p, ?m)
+# 24_DailyCalorieNeuteredDog
+Dog(?p) ^ hasNeuterStatus(?p, true) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.6) -> hasDailyCalorieNeed(?p, ?m)
+# 25_DailyCalorieIntactDog
+Dog(?p) ^ hasNeuterStatus(?p, false) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.8) -> hasDailyCalorieNeed(?p, ?m)
+# 26_DailyCalorieNeuteredCat
+Cat(?p) ^ hasNeuterStatus(?p, true) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.2) -> hasDailyCalorieNeed(?p, ?m)
+# 27_DailyCalorieIntactCat
+Cat(?p) ^ hasNeuterStatus(?p, false) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.4) -> hasDailyCalorieNeed(?p, ?m)
 ```
 
 ---
@@ -407,11 +451,11 @@ Cat(?p) ^ hasNeuterStatus(?p, intact) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 
 | Individual | Class | For | Life stage | Main protein | Other ingredients | Recommended for | Targets lifestyle | Price (THB) | kcal/kg | Grain-free | Brand |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | SeniorCatSalmonDry | DryFood | Cat | senior | salmon | rice | hairball | | 650 | 3700 | No | BrandA |
-| IndoorCatChickenLight | DryFood | Cat | adult, senior | chicken | rice, pumpkin | obesity, hairball | indoor, neutered | 720 | 3300 | No | BrandB |
+| IndoorCatChickenLight | DryFood | Cat | adult, senior | chicken | rice, pumpkin | obesity, hairball | indoor | 720 | 3300 | No | BrandB |
 | KidneyCareCatWet | PrescriptionDiet | Cat | senior | chicken | | kidneyDisease | | 65 | 1100 | Yes | BrandA |
 | KittenSalmonDry | DryFood | Cat | juvenile | salmon | rice, taurine | | | 420 | 4000 | No | BrandB |
 | AdultDogLambGrainFree | DryFood | Dog | adult | lamb | pumpkin | chickenAllergy, skinAllergy | | 890 | 3500 | Yes | BrandB |
-| LightDogChickenWet | WetFood | Dog | adult | chicken | carrot | obesity | neutered, lowActivity | 75 | 900 | Yes | BrandA |
+| LightDogChickenWet | WetFood | Dog | adult | chicken | carrot | obesity | lowActivity | 75 | 900 | Yes | BrandA |
 | LargeDogBeefDry | DryFood | Dog | adult | beef | corn | hipDysplasia | | 1590 | 3600 | No | BrandB |
 | SeniorSmallDogChicken | DryFood | Dog | senior | chicken | rice | dentalPlaque | | 560 | 3500 | No | BrandB |
 | DentalChew | Treat | Dog (small) | | chicken | | dentalPlaque | | 180 | | | BrandB |
@@ -426,12 +470,12 @@ Cat(?p) ^ hasNeuterStatus(?p, intact) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 
 
 Only the **asserted** facts are entered. Everything in the "Inferred" columns is produced by the reasoner.
 
-| Pet | Species | Breed | Age | Weight (kg) | Environment | Activity | Neuter | Condition |
+| Pet | Species | Breed | Age | Weight (kg) | Environment | Activity | Neutered | Condition |
 |---|---|---|---|---|---|---|---|---|
-| Mali | Cat | persian | 9 | 4.5 | indoor | lowActivity | neutered | |
-| Buddy | Dog | labrador | 4 | 30 | outdoor | highActivity | intact | chickenAllergy |
-| Momo | Dog | shihTzu | 10 | 6 | indoor | lowActivity | neutered | |
-| Leo | Cat | siamese | 2 | 4 | outdoor | highActivity | intact | |
+| Mali | Cat | persian | 9 | 4.5 | indoor | lowActivity | true | |
+| Buddy | Dog | labrador | 4 | 30 | outdoor | highActivity | false | chickenAllergy |
+| Momo | Dog | shihTzu | 10 | 6 | indoor | lowActivity | true | |
+| Leo | Cat | siamese | 2 | 4 | outdoor | highActivity | false | |
 
 | Pet | Inferred coat | Inferred size | Inferred life stage | Inferred risks | RER (kcal) | Daily need (kcal) |
 |---|---|---|---|---|---|---|
