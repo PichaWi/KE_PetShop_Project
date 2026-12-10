@@ -12,23 +12,18 @@ Ontology(<http://www.example.org/petshop>
 Declaration(Class(:Accessory))
 Declaration(Class(:ActivityLevel))
 Declaration(Class(:Additive))
+Declaration(Class(:AnimalCategory))
 Declaration(Class(:Bed))
 Declaration(Class(:Bowl))
 Declaration(Class(:Brand))
-Declaration(Class(:Breed))
+Declaration(Class(:Breeds))
 Declaration(Class(:Brush))
 Declaration(Class(:Cashier))
-Declaration(Class(:Cat))
-Declaration(Class(:CatBreed))
-Declaration(Class(:CatProduct))
 Declaration(Class(:CoatType))
 Declaration(Class(:CollarAndLeash))
 Declaration(Class(:Customer))
 Declaration(Class(:DentalCondition))
 Declaration(Class(:DigestiveCondition))
-Declaration(Class(:Dog))
-Declaration(Class(:DogBreed))
-Declaration(Class(:DogProduct))
 Declaration(Class(:DryFood))
 Declaration(Class(:FoodAllergy))
 Declaration(Class(:Grain))
@@ -64,6 +59,7 @@ Declaration(Class(:WeightCondition))
 Declaration(Class(:WeightControlFood))
 Declaration(Class(:WetFood))
 Declaration(ObjectProperty(:breedCoatType))
+Declaration(ObjectProperty(:forAnimalCategory))
 Declaration(ObjectProperty(:forPetName))
 Declaration(ObjectProperty(:goesWellWith))
 Declaration(ObjectProperty(:hasActivityLevel))
@@ -79,10 +75,10 @@ Declaration(ObjectProperty(:hasMainProtein))
 Declaration(ObjectProperty(:hasPetSize))
 Declaration(ObjectProperty(:hasRiskOf))
 Declaration(ObjectProperty(:hasSize))
+Declaration(ObjectProperty(:isBreedOf))
 Declaration(ObjectProperty(:isOwnedBy))
 Declaration(ObjectProperty(:isPredisposedTo))
 Declaration(ObjectProperty(:isRecommendedFor))
-Declaration(ObjectProperty(:isSuitableFor))
 Declaration(ObjectProperty(:isSuitableForSize))
 Declaration(ObjectProperty(:isUnsafeFor))
 Declaration(ObjectProperty(:matchesLifeStageOf))
@@ -108,8 +104,10 @@ Declaration(NamedIndividual(:AdultDogLambGrainFree))
 Declaration(NamedIndividual(:BrandA))
 Declaration(NamedIndividual(:BrandB))
 Declaration(NamedIndividual(:Buddy))
+Declaration(NamedIndividual(:Cat))
 Declaration(NamedIndividual(:DeSheddingBrush))
 Declaration(NamedIndividual(:DentalChew))
+Declaration(NamedIndividual(:Dog))
 Declaration(NamedIndividual(:IndoorCatChickenLight))
 Declaration(NamedIndividual(:JointSupplement))
 Declaration(NamedIndividual(:KidneyCareCatWet))
@@ -132,12 +130,10 @@ Declaration(NamedIndividual(:beef))
 Declaration(NamedIndividual(:beefAllergy))
 Declaration(NamedIndividual(:britishShorthair))
 Declaration(NamedIndividual(:carrot))
-Declaration(NamedIndividual(:cat_generic))
 Declaration(NamedIndividual(:chicken))
 Declaration(NamedIndividual(:chickenAllergy))
 Declaration(NamedIndividual(:corn))
 Declaration(NamedIndividual(:dentalPlaque))
-Declaration(NamedIndividual(:dog_generic))
 Declaration(NamedIndividual(:drySkin))
 Declaration(NamedIndividual(:fishAllergy))
 Declaration(NamedIndividual(:goldenRetriever))
@@ -184,12 +180,17 @@ Declaration(Datatype(xsd:date))
 # Object Property: :breedCoatType (:breedCoatType)
 
 FunctionalObjectProperty(:breedCoatType)
-ObjectPropertyDomain(:breedCoatType :Breed)
+ObjectPropertyDomain(:breedCoatType :Breeds)
 ObjectPropertyRange(:breedCoatType :CoatType)
+
+# Object Property: :forAnimalCategory (:forAnimalCategory)
+
+ObjectPropertyDomain(:forAnimalCategory :Product)
+ObjectPropertyRange(:forAnimalCategory :AnimalCategory)
 
 # Object Property: :forPetName (:forPetName)
 
-AnnotationAssertion(rdfs:comment :forPetName "Inferred only (rules 15-16). The specific pet a product suits, based on isSuitableFor and the pet's species.")
+AnnotationAssertion(rdfs:comment :forPetName "Inferred only (rules 12-13). The specific pet a product suits: the product forSpecies matches the species of the pet's breed.")
 ObjectPropertyDomain(:forPetName :Product)
 ObjectPropertyRange(:forPetName :Pet)
 
@@ -217,7 +218,7 @@ ObjectPropertyRange(:hasBrand :Brand)
 SubObjectPropertyOf(:hasBreed :hasCharacteristic)
 FunctionalObjectProperty(:hasBreed)
 ObjectPropertyDomain(:hasBreed :Pet)
-ObjectPropertyRange(:hasBreed :Breed)
+ObjectPropertyRange(:hasBreed :Breeds)
 
 # Object Property: :hasCharacteristic (:hasCharacteristic)
 
@@ -264,7 +265,7 @@ ObjectPropertyRange(:hasMainProtein :Meat)
 # Object Property: :hasPetSize (:hasPetSize)
 
 FunctionalObjectProperty(:hasPetSize)
-ObjectPropertyDomain(:hasPetSize :Breed)
+ObjectPropertyDomain(:hasPetSize :Breeds)
 ObjectPropertyRange(:hasPetSize :PetSize)
 
 # Object Property: :hasRiskOf (:hasRiskOf)
@@ -279,6 +280,12 @@ FunctionalObjectProperty(:hasSize)
 ObjectPropertyDomain(:hasSize :Pet)
 ObjectPropertyRange(:hasSize :PetSize)
 
+# Object Property: :isBreedOf (:isBreedOf)
+
+FunctionalObjectProperty(:isBreedOf)
+ObjectPropertyDomain(:isBreedOf :Breeds)
+ObjectPropertyRange(:isBreedOf :AnimalCategory)
+
 # Object Property: :isOwnedBy (:isOwnedBy)
 
 InverseObjectProperties(:isOwnedBy :owns)
@@ -287,19 +294,13 @@ ObjectPropertyRange(:isOwnedBy :Customer)
 
 # Object Property: :isPredisposedTo (:isPredisposedTo)
 
-ObjectPropertyDomain(:isPredisposedTo :Breed)
+ObjectPropertyDomain(:isPredisposedTo :Breeds)
 ObjectPropertyRange(:isPredisposedTo :HealthCondition)
 
 # Object Property: :isRecommendedFor (:isRecommendedFor)
 
 ObjectPropertyDomain(:isRecommendedFor :Product)
 ObjectPropertyRange(:isRecommendedFor :HealthCondition)
-
-# Object Property: :isSuitableFor (:isSuitableFor)
-
-AnnotationAssertion(rdfs:comment :isSuitableFor "The species a product is designed for. A product for both species has two values.")
-ObjectPropertyDomain(:isSuitableFor :Product)
-ObjectPropertyRange(:isSuitableFor :Pet)
 
 # Object Property: :isSuitableForSize (:isSuitableForSize)
 
@@ -438,6 +439,10 @@ DisjointClasses(:Additive :Grain)
 DisjointClasses(:Additive :Meat)
 DisjointClasses(:Additive :VegetableAndFruit)
 
+# Class: :AnimalCategory (:AnimalCategory)
+
+SubClassOf(:AnimalCategory :PetCharacteristics)
+
 # Class: :Bed (:Bed)
 
 SubClassOf(:Bed :Accessory)
@@ -450,9 +455,10 @@ SubClassOf(:Bowl :Accessory)
 
 SubClassOf(:Brand owl:Thing)
 
-# Class: :Breed (:Breed)
+# Class: :Breeds (:Breeds)
 
-SubClassOf(:Breed :PetCharacteristics)
+AnnotationAssertion(rdfs:comment :Breeds "The species of a pet. Cat and Dog are its subclasses, and each breed is an individual of Cat or Dog.")
+SubClassOf(:Breeds :PetCharacteristics)
 
 # Class: :Brush (:Brush)
 
@@ -461,21 +467,6 @@ SubClassOf(:Brush :GroomingProduct)
 # Class: :Cashier (:Cashier)
 
 SubClassOf(:Cashier :Staff)
-
-# Class: :Cat (:Cat)
-
-SubClassOf(:Cat :Pet)
-DisjointClasses(:Cat :Dog)
-
-# Class: :CatBreed (:CatBreed)
-
-SubClassOf(:CatBreed :Breed)
-DisjointClasses(:CatBreed :DogBreed)
-
-# Class: :CatProduct (:CatProduct)
-
-EquivalentClasses(:CatProduct ObjectIntersectionOf(:Product ObjectSomeValuesFrom(:isSuitableFor :Cat)))
-SubClassOf(:CatProduct :Product)
 
 # Class: :CoatType (:CoatType)
 
@@ -496,19 +487,6 @@ SubClassOf(:DentalCondition :HealthCondition)
 # Class: :DigestiveCondition (:DigestiveCondition)
 
 SubClassOf(:DigestiveCondition :HealthCondition)
-
-# Class: :Dog (:Dog)
-
-SubClassOf(:Dog :Pet)
-
-# Class: :DogBreed (:DogBreed)
-
-SubClassOf(:DogBreed :Breed)
-
-# Class: :DogProduct (:DogProduct)
-
-EquivalentClasses(:DogProduct ObjectIntersectionOf(:Product ObjectSomeValuesFrom(:isSuitableFor :Dog)))
-SubClassOf(:DogProduct :Product)
 
 # Class: :DryFood (:DryFood)
 
@@ -665,7 +643,6 @@ ObjectPropertyAssertion(:hasIngredient :AdultDogLambGrainFree :pumpkin)
 ObjectPropertyAssertion(:hasMainProtein :AdultDogLambGrainFree :lamb)
 ObjectPropertyAssertion(:isRecommendedFor :AdultDogLambGrainFree :chickenAllergy)
 ObjectPropertyAssertion(:isRecommendedFor :AdultDogLambGrainFree :skinAllergy)
-ObjectPropertyAssertion(:isSuitableFor :AdultDogLambGrainFree :dog_generic)
 ObjectPropertyAssertion(:targetsLifeStage :AdultDogLambGrainFree :adult)
 DataPropertyAssertion(:hasCaloriePerKg :AdultDogLambGrainFree "3500.0"^^xsd:decimal)
 DataPropertyAssertion(:hasName :AdultDogLambGrainFree "Adult Dog Lamb Grain-Free 3 kg")
@@ -682,7 +659,7 @@ ClassAssertion(:Brand :BrandB)
 
 # Individual: :Buddy (:Buddy)
 
-ClassAssertion(:Dog :Buddy)
+ClassAssertion(:Pet :Buddy)
 ObjectPropertyAssertion(:hasActivityLevel :Buddy :highActivity)
 ObjectPropertyAssertion(:hasBreed :Buddy :labrador)
 ObjectPropertyAssertion(:hasCondition :Buddy :chickenAllergy)
@@ -692,13 +669,15 @@ DataPropertyAssertion(:hasBodyWeight :Buddy "30.0"^^xsd:decimal)
 DataPropertyAssertion(:hasName :Buddy "Buddy")
 DataPropertyAssertion(:hasNeuterStatus :Buddy "false"^^xsd:boolean)
 
+# Individual: :Cat (:Cat)
+
+ClassAssertion(:AnimalCategory :Cat)
+
 # Individual: :DeSheddingBrush (:DeSheddingBrush)
 
 ClassAssertion(:Brush :DeSheddingBrush)
 ObjectPropertyAssertion(:hasBrand :DeSheddingBrush :BrandA)
 ObjectPropertyAssertion(:isRecommendedFor :DeSheddingBrush :hairball)
-ObjectPropertyAssertion(:isSuitableFor :DeSheddingBrush :cat_generic)
-ObjectPropertyAssertion(:isSuitableFor :DeSheddingBrush :dog_generic)
 DataPropertyAssertion(:hasName :DeSheddingBrush "De-shedding Brush")
 DataPropertyAssertion(:hasPrice :DeSheddingBrush "290.0"^^xsd:decimal)
 
@@ -708,10 +687,13 @@ ClassAssertion(:Treat :DentalChew)
 ObjectPropertyAssertion(:hasBrand :DentalChew :BrandB)
 ObjectPropertyAssertion(:hasMainProtein :DentalChew :chicken)
 ObjectPropertyAssertion(:isRecommendedFor :DentalChew :dentalPlaque)
-ObjectPropertyAssertion(:isSuitableFor :DentalChew :dog_generic)
 ObjectPropertyAssertion(:isSuitableForSize :DentalChew :small)
 DataPropertyAssertion(:hasName :DentalChew "Dental Chew Small Dog")
 DataPropertyAssertion(:hasPrice :DentalChew "180.0"^^xsd:decimal)
+
+# Individual: :Dog (:Dog)
+
+ClassAssertion(:AnimalCategory :Dog)
 
 # Individual: :IndoorCatChickenLight (:IndoorCatChickenLight)
 
@@ -722,7 +704,6 @@ ObjectPropertyAssertion(:hasIngredient :IndoorCatChickenLight :rice)
 ObjectPropertyAssertion(:hasMainProtein :IndoorCatChickenLight :chicken)
 ObjectPropertyAssertion(:isRecommendedFor :IndoorCatChickenLight :hairball)
 ObjectPropertyAssertion(:isRecommendedFor :IndoorCatChickenLight :obesity)
-ObjectPropertyAssertion(:isSuitableFor :IndoorCatChickenLight :cat_generic)
 ObjectPropertyAssertion(:targetsLifeStage :IndoorCatChickenLight :adult)
 ObjectPropertyAssertion(:targetsLifeStage :IndoorCatChickenLight :senior)
 ObjectPropertyAssertion(:targetsLifeStyle :IndoorCatChickenLight :indoor)
@@ -737,8 +718,6 @@ ClassAssertion(:Supplement :JointSupplement)
 ObjectPropertyAssertion(:hasBrand :JointSupplement :BrandB)
 ObjectPropertyAssertion(:isRecommendedFor :JointSupplement :arthritis)
 ObjectPropertyAssertion(:isRecommendedFor :JointSupplement :hipDysplasia)
-ObjectPropertyAssertion(:isSuitableFor :JointSupplement :cat_generic)
-ObjectPropertyAssertion(:isSuitableFor :JointSupplement :dog_generic)
 DataPropertyAssertion(:hasName :JointSupplement "Glucosamine Joint Supplement")
 DataPropertyAssertion(:hasPrice :JointSupplement "450.0"^^xsd:decimal)
 
@@ -748,7 +727,6 @@ ClassAssertion(:MedicalFood :KidneyCareCatWet)
 ObjectPropertyAssertion(:hasBrand :KidneyCareCatWet :BrandA)
 ObjectPropertyAssertion(:hasMainProtein :KidneyCareCatWet :chicken)
 ObjectPropertyAssertion(:isRecommendedFor :KidneyCareCatWet :kidneyDisease)
-ObjectPropertyAssertion(:isSuitableFor :KidneyCareCatWet :cat_generic)
 ObjectPropertyAssertion(:targetsLifeStage :KidneyCareCatWet :senior)
 DataPropertyAssertion(:hasCaloriePerKg :KidneyCareCatWet "1100.0"^^xsd:decimal)
 DataPropertyAssertion(:hasName :KidneyCareCatWet "Kidney Care Cat Wet 85 g")
@@ -762,7 +740,6 @@ ObjectPropertyAssertion(:hasBrand :KittenSalmonDry :BrandB)
 ObjectPropertyAssertion(:hasIngredient :KittenSalmonDry :rice)
 ObjectPropertyAssertion(:hasIngredient :KittenSalmonDry :taurine)
 ObjectPropertyAssertion(:hasMainProtein :KittenSalmonDry :salmon)
-ObjectPropertyAssertion(:isSuitableFor :KittenSalmonDry :cat_generic)
 ObjectPropertyAssertion(:targetsLifeStage :KittenSalmonDry :juvenile)
 DataPropertyAssertion(:hasCaloriePerKg :KittenSalmonDry "4000.0"^^xsd:decimal)
 DataPropertyAssertion(:hasName :KittenSalmonDry "Kitten Salmon Dry 1 kg")
@@ -776,7 +753,6 @@ ObjectPropertyAssertion(:hasBrand :LargeDogBeefDry :BrandB)
 ObjectPropertyAssertion(:hasIngredient :LargeDogBeefDry :corn)
 ObjectPropertyAssertion(:hasMainProtein :LargeDogBeefDry :beef)
 ObjectPropertyAssertion(:isRecommendedFor :LargeDogBeefDry :hipDysplasia)
-ObjectPropertyAssertion(:isSuitableFor :LargeDogBeefDry :dog_generic)
 ObjectPropertyAssertion(:targetsLifeStage :LargeDogBeefDry :adult)
 DataPropertyAssertion(:hasCaloriePerKg :LargeDogBeefDry "3600.0"^^xsd:decimal)
 DataPropertyAssertion(:hasName :LargeDogBeefDry "Large Breed Adult Beef 10 kg")
@@ -785,7 +761,7 @@ DataPropertyAssertion(:isGrainFree :LargeDogBeefDry "false"^^xsd:boolean)
 
 # Individual: :Leo (:Leo)
 
-ClassAssertion(:Cat :Leo)
+ClassAssertion(:Pet :Leo)
 ObjectPropertyAssertion(:hasActivityLevel :Leo :highActivity)
 ObjectPropertyAssertion(:hasBreed :Leo :siamese)
 ObjectPropertyAssertion(:hasLivingEnvironment :Leo :outdoor)
@@ -801,7 +777,6 @@ ObjectPropertyAssertion(:hasBrand :LightDogChickenWet :BrandA)
 ObjectPropertyAssertion(:hasIngredient :LightDogChickenWet :carrot)
 ObjectPropertyAssertion(:hasMainProtein :LightDogChickenWet :chicken)
 ObjectPropertyAssertion(:isRecommendedFor :LightDogChickenWet :obesity)
-ObjectPropertyAssertion(:isSuitableFor :LightDogChickenWet :dog_generic)
 ObjectPropertyAssertion(:targetsLifeStage :LightDogChickenWet :adult)
 ObjectPropertyAssertion(:targetsLifeStyle :LightDogChickenWet :lowActivity)
 DataPropertyAssertion(:hasCaloriePerKg :LightDogChickenWet "900.0"^^xsd:decimal)
@@ -811,7 +786,7 @@ DataPropertyAssertion(:isGrainFree :LightDogChickenWet "true"^^xsd:boolean)
 
 # Individual: :Mali (:Mali)
 
-ClassAssertion(:Cat :Mali)
+ClassAssertion(:Pet :Mali)
 ObjectPropertyAssertion(:hasActivityLevel :Mali :lowActivity)
 ObjectPropertyAssertion(:hasBreed :Mali :persian)
 ObjectPropertyAssertion(:hasLivingEnvironment :Mali :indoor)
@@ -822,7 +797,7 @@ DataPropertyAssertion(:hasNeuterStatus :Mali "true"^^xsd:boolean)
 
 # Individual: :Momo (:Momo)
 
-ClassAssertion(:Dog :Momo)
+ClassAssertion(:Pet :Momo)
 ObjectPropertyAssertion(:hasActivityLevel :Momo :lowActivity)
 ObjectPropertyAssertion(:hasBreed :Momo :shihTzu)
 ObjectPropertyAssertion(:hasLivingEnvironment :Momo :indoor)
@@ -842,7 +817,6 @@ DataPropertyAssertion(:hasName :Nida "Nida")
 
 ClassAssertion(:Toy :RopeToyLarge)
 ObjectPropertyAssertion(:hasBrand :RopeToyLarge :BrandB)
-ObjectPropertyAssertion(:isSuitableFor :RopeToyLarge :dog_generic)
 ObjectPropertyAssertion(:isSuitableForSize :RopeToyLarge :large)
 DataPropertyAssertion(:hasName :RopeToyLarge "Rope Toy (Large)")
 DataPropertyAssertion(:hasPrice :RopeToyLarge "150.0"^^xsd:decimal)
@@ -854,7 +828,6 @@ ObjectPropertyAssertion(:hasBrand :SeniorCatSalmonDry :BrandA)
 ObjectPropertyAssertion(:hasIngredient :SeniorCatSalmonDry :rice)
 ObjectPropertyAssertion(:hasMainProtein :SeniorCatSalmonDry :salmon)
 ObjectPropertyAssertion(:isRecommendedFor :SeniorCatSalmonDry :hairball)
-ObjectPropertyAssertion(:isSuitableFor :SeniorCatSalmonDry :cat_generic)
 ObjectPropertyAssertion(:targetsLifeStage :SeniorCatSalmonDry :senior)
 DataPropertyAssertion(:hasCaloriePerKg :SeniorCatSalmonDry "3700.0"^^xsd:decimal)
 DataPropertyAssertion(:hasName :SeniorCatSalmonDry "Senior Cat Salmon Dry 1.5 kg")
@@ -868,7 +841,6 @@ ObjectPropertyAssertion(:hasBrand :SeniorSmallDogChicken :BrandB)
 ObjectPropertyAssertion(:hasIngredient :SeniorSmallDogChicken :rice)
 ObjectPropertyAssertion(:hasMainProtein :SeniorSmallDogChicken :chicken)
 ObjectPropertyAssertion(:isRecommendedFor :SeniorSmallDogChicken :dentalPlaque)
-ObjectPropertyAssertion(:isSuitableFor :SeniorSmallDogChicken :dog_generic)
 ObjectPropertyAssertion(:targetsLifeStage :SeniorSmallDogChicken :senior)
 DataPropertyAssertion(:hasCaloriePerKg :SeniorSmallDogChicken "3500.0"^^xsd:decimal)
 DataPropertyAssertion(:hasName :SeniorSmallDogChicken "Senior Small Dog Chicken 1.5 kg")
@@ -888,8 +860,6 @@ ClassAssertion(:Bowl :StainlessBowl)
 ObjectPropertyAssertion(:goesWellWith :StainlessBowl :KidneyCareCatWet)
 ObjectPropertyAssertion(:goesWellWith :StainlessBowl :LightDogChickenWet)
 ObjectPropertyAssertion(:hasBrand :StainlessBowl :BrandB)
-ObjectPropertyAssertion(:isSuitableFor :StainlessBowl :cat_generic)
-ObjectPropertyAssertion(:isSuitableFor :StainlessBowl :dog_generic)
 DataPropertyAssertion(:hasName :StainlessBowl "Stainless Steel Bowl")
 DataPropertyAssertion(:hasPrice :StainlessBowl "120.0"^^xsd:decimal)
 
@@ -903,7 +873,7 @@ ClassAssertion(:JointCondition :arthritis)
 
 # Individual: :beagle (:beagle)
 
-ClassAssertion(:DogBreed :beagle)
+ClassAssertion(:Breeds :beagle)
 ObjectPropertyAssertion(:breedCoatType :beagle :shortHair)
 ObjectPropertyAssertion(:hasPetSize :beagle :medium)
 ObjectPropertyAssertion(:isPredisposedTo :beagle :obesity)
@@ -919,17 +889,13 @@ ObjectPropertyAssertion(:triggeredBy :beefAllergy :beef)
 
 # Individual: :britishShorthair (:britishShorthair)
 
-ClassAssertion(:CatBreed :britishShorthair)
+ClassAssertion(:Breeds :britishShorthair)
 ObjectPropertyAssertion(:breedCoatType :britishShorthair :shortHair)
 ObjectPropertyAssertion(:isPredisposedTo :britishShorthair :obesity)
 
 # Individual: :carrot (:carrot)
 
 ClassAssertion(:VegetableAndFruit :carrot)
-
-# Individual: :cat_generic (:cat_generic)
-
-ClassAssertion(:Cat :cat_generic)
 
 # Individual: :chicken (:chicken)
 
@@ -948,10 +914,6 @@ ClassAssertion(:Grain :corn)
 
 ClassAssertion(:DentalCondition :dentalPlaque)
 
-# Individual: :dog_generic (:dog_generic)
-
-ClassAssertion(:Dog :dog_generic)
-
 # Individual: :drySkin (:drySkin)
 
 ClassAssertion(:SkinAndCoatCondition :drySkin)
@@ -963,7 +925,7 @@ ObjectPropertyAssertion(:triggeredBy :fishAllergy :salmon)
 
 # Individual: :goldenRetriever (:goldenRetriever)
 
-ClassAssertion(:DogBreed :goldenRetriever)
+ClassAssertion(:Breeds :goldenRetriever)
 ObjectPropertyAssertion(:breedCoatType :goldenRetriever :longHair)
 ObjectPropertyAssertion(:hasPetSize :goldenRetriever :large)
 ObjectPropertyAssertion(:isPredisposedTo :goldenRetriever :hipDysplasia)
@@ -995,7 +957,7 @@ ClassAssertion(:UrinaryCondition :kidneyDisease)
 
 # Individual: :labrador (:labrador)
 
-ClassAssertion(:DogBreed :labrador)
+ClassAssertion(:Breeds :labrador)
 ObjectPropertyAssertion(:breedCoatType :labrador :shortHair)
 ObjectPropertyAssertion(:hasPetSize :labrador :large)
 ObjectPropertyAssertion(:isPredisposedTo :labrador :hipDysplasia)
@@ -1019,7 +981,7 @@ ClassAssertion(:ActivityLevel :lowActivity)
 
 # Individual: :maineCoon (:maineCoon)
 
-ClassAssertion(:CatBreed :maineCoon)
+ClassAssertion(:Breeds :maineCoon)
 ObjectPropertyAssertion(:breedCoatType :maineCoon :longHair)
 ObjectPropertyAssertion(:isPredisposedTo :maineCoon :hipDysplasia)
 
@@ -1045,14 +1007,14 @@ ClassAssertion(:LivingEnvironment :outdoor)
 
 # Individual: :persian (:persian)
 
-ClassAssertion(:CatBreed :persian)
+ClassAssertion(:Breeds :persian)
 ObjectPropertyAssertion(:breedCoatType :persian :longHair)
 ObjectPropertyAssertion(:isPredisposedTo :persian :hairball)
 ObjectPropertyAssertion(:isPredisposedTo :persian :kidneyDisease)
 
 # Individual: :pomeranian (:pomeranian)
 
-ClassAssertion(:DogBreed :pomeranian)
+ClassAssertion(:Breeds :pomeranian)
 ObjectPropertyAssertion(:breedCoatType :pomeranian :longHair)
 ObjectPropertyAssertion(:hasPetSize :pomeranian :small)
 ObjectPropertyAssertion(:isPredisposedTo :pomeranian :dentalPlaque)
@@ -1079,7 +1041,7 @@ ClassAssertion(:DigestiveCondition :sensitiveStomach)
 
 # Individual: :shihTzu (:shihTzu)
 
-ClassAssertion(:DogBreed :shihTzu)
+ClassAssertion(:Breeds :shihTzu)
 ObjectPropertyAssertion(:breedCoatType :shihTzu :longHair)
 ObjectPropertyAssertion(:hasPetSize :shihTzu :small)
 ObjectPropertyAssertion(:isPredisposedTo :shihTzu :dentalPlaque)
@@ -1090,7 +1052,7 @@ ClassAssertion(:CoatType :shortHair)
 
 # Individual: :siamese (:siamese)
 
-ClassAssertion(:CatBreed :siamese)
+ClassAssertion(:Breeds :siamese)
 ObjectPropertyAssertion(:breedCoatType :siamese :shortHair)
 
 # Individual: :skinAllergy (:skinAllergy)
@@ -1124,7 +1086,7 @@ ObjectPropertyAssertion(:triggeredBy :wheatAllergy :wheat)
 
 
 DisjointClasses(:Brand :HealthCondition :Ingredient :Person :Pet :PetCharacteristics :Product)
-DisjointClasses(:Breed :CoatType :LifeStage :Lifestyle :PetSize)
+DisjointClasses(:Breeds :CoatType :LifeStage :Lifestyle :PetSize)
 DisjointClasses(:DentalCondition :DigestiveCondition :FoodAllergy :JointCondition :SkinAndCoatCondition :UrinaryCondition :WeightCondition)
 DifferentIndividuals(:adult :juvenile :senior)
 DifferentIndividuals(:highActivity :lowActivity :moderateActivity)
@@ -1133,23 +1095,8 @@ DifferentIndividuals(:indoor :outdoor)
 DifferentIndividuals(:large :medium :small)
 DifferentIndividuals(:longHair :shortHair)
 DifferentIndividuals(:mixedEnvironment :outdoor)
-DLSafeRule(Annotation(rdfs:comment "A cat product is suitable for every cat.") Annotation(rdfs:label "15_ProductSuitableForCat") Body(ClassAtom(:Cat Variable(<urn:swrl#p>)) ObjectPropertyAtom(:isSuitableFor Variable(<urn:swrl#x>) Variable(<urn:swrl#s>)) ClassAtom(:Cat Variable(<urn:swrl#s>)))Head(ObjectPropertyAtom(:forPetName Variable(<urn:swrl#x>) Variable(<urn:swrl#p>))))
-DLSafeRule(Annotation(rdfs:comment "A long-haired indoor cat is at risk of hairballs.") Annotation(rdfs:label "14_HairballRiskLongHairIndoorCat") Body(ClassAtom(:Cat Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasCoatType Variable(<urn:swrl#p>) :longHair) ObjectPropertyAtom(:hasLivingEnvironment Variable(<urn:swrl#p>) :indoor))Head(ObjectPropertyAtom(:hasRiskOf Variable(<urn:swrl#p>) :hairball)))
-DLSafeRule(Annotation(rdfs:comment "A cat aged 1 to 6 is adult.") Annotation(rdfs:label "04_CatAdultByAge") Body(ClassAtom(:Cat Variable(<urn:swrl#p>)) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThanOrEqual> Variable(<urn:swrl#a>) "1"^^xsd:integer) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#lessThan> Variable(<urn:swrl#a>) "7"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :adult)))
-DLSafeRule(Annotation(rdfs:comment "A cat aged 7 or more is senior.") Annotation(rdfs:label "05_CatSeniorByAge") Body(ClassAtom(:Cat Variable(<urn:swrl#p>)) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThanOrEqual> Variable(<urn:swrl#a>) "7"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :senior)))
-DLSafeRule(Annotation(rdfs:comment "Daily calorie need of an intact cat = RER x 1.4.") Annotation(rdfs:label "27_DailyCalorieIntactCat") Body(ClassAtom(:Cat Variable(<urn:swrl#p>)) DataPropertyAtom(:hasNeuterStatus Variable(<urn:swrl#p>) "false"^^xsd:boolean) DataPropertyAtom(:hasRER Variable(<urn:swrl#p>) Variable(<urn:swrl#r>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#multiply> Variable(<urn:swrl#m>) Variable(<urn:swrl#r>) "1.4"^^xsd:decimal))Head(DataPropertyAtom(:hasDailyCalorieNeed Variable(<urn:swrl#p>) Variable(<urn:swrl#m>))))
-DLSafeRule(Annotation(rdfs:comment "Daily calorie need of a neutered cat = RER x 1.2.") Annotation(rdfs:label "26_DailyCalorieNeuteredCat") Body(ClassAtom(:Cat Variable(<urn:swrl#p>)) DataPropertyAtom(:hasNeuterStatus Variable(<urn:swrl#p>) "true"^^xsd:boolean) DataPropertyAtom(:hasRER Variable(<urn:swrl#p>) Variable(<urn:swrl#r>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#multiply> Variable(<urn:swrl#m>) Variable(<urn:swrl#r>) "1.2"^^xsd:decimal))Head(DataPropertyAtom(:hasDailyCalorieNeed Variable(<urn:swrl#p>) Variable(<urn:swrl#m>))))
-DLSafeRule(Annotation(rdfs:comment "A dog product is suitable for every dog.") Annotation(rdfs:label "16_ProductSuitableForDog") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) ObjectPropertyAtom(:isSuitableFor Variable(<urn:swrl#x>) Variable(<urn:swrl#s>)) ClassAtom(:Dog Variable(<urn:swrl#s>)))Head(ObjectPropertyAtom(:forPetName Variable(<urn:swrl#x>) Variable(<urn:swrl#p>))))
-DLSafeRule(Annotation(rdfs:comment "A large dog aged 1 to 5 is adult.") Annotation(rdfs:label "10_LargeDogAdultByAge") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasSize Variable(<urn:swrl#p>) :large) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThanOrEqual> Variable(<urn:swrl#a>) "1"^^xsd:integer) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#lessThan> Variable(<urn:swrl#a>) "6"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :adult)))
-DLSafeRule(Annotation(rdfs:comment "A large dog aged 6 or more is senior.") Annotation(rdfs:label "11_LargeDogSeniorByAge") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasSize Variable(<urn:swrl#p>) :large) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThanOrEqual> Variable(<urn:swrl#a>) "6"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :senior)))
-DLSafeRule(Annotation(rdfs:comment "A medium dog aged 1 to 6 is adult.") Annotation(rdfs:label "08_MediumDogAdultByAge") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasSize Variable(<urn:swrl#p>) :medium) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThanOrEqual> Variable(<urn:swrl#a>) "1"^^xsd:integer) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#lessThan> Variable(<urn:swrl#a>) "7"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :adult)))
-DLSafeRule(Annotation(rdfs:comment "A medium dog aged 7 or more is senior.") Annotation(rdfs:label "09_MediumDogSeniorByAge") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasSize Variable(<urn:swrl#p>) :medium) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThanOrEqual> Variable(<urn:swrl#a>) "7"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :senior)))
-DLSafeRule(Annotation(rdfs:comment "A small dog aged 1 to 7 is adult.") Annotation(rdfs:label "06_SmallDogAdultByAge") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasSize Variable(<urn:swrl#p>) :small) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThanOrEqual> Variable(<urn:swrl#a>) "1"^^xsd:integer) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#lessThan> Variable(<urn:swrl#a>) "8"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :adult)))
-DLSafeRule(Annotation(rdfs:comment "A small dog aged 8 or more is senior.") Annotation(rdfs:label "07_SmallDogSeniorByAge") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasSize Variable(<urn:swrl#p>) :small) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThanOrEqual> Variable(<urn:swrl#a>) "8"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :senior)))
-DLSafeRule(Annotation(rdfs:comment "Daily calorie need of an intact dog = RER x 1.8.") Annotation(rdfs:label "25_DailyCalorieIntactDog") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) DataPropertyAtom(:hasNeuterStatus Variable(<urn:swrl#p>) "false"^^xsd:boolean) DataPropertyAtom(:hasRER Variable(<urn:swrl#p>) Variable(<urn:swrl#r>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#multiply> Variable(<urn:swrl#m>) Variable(<urn:swrl#r>) "1.8"^^xsd:decimal))Head(DataPropertyAtom(:hasDailyCalorieNeed Variable(<urn:swrl#p>) Variable(<urn:swrl#m>))))
-DLSafeRule(Annotation(rdfs:comment "Daily calorie need of a neutered dog = RER x 1.6.") Annotation(rdfs:label "24_DailyCalorieNeuteredDog") Body(ClassAtom(:Dog Variable(<urn:swrl#p>)) DataPropertyAtom(:hasNeuterStatus Variable(<urn:swrl#p>) "true"^^xsd:boolean) DataPropertyAtom(:hasRER Variable(<urn:swrl#p>) Variable(<urn:swrl#r>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#multiply> Variable(<urn:swrl#m>) Variable(<urn:swrl#r>) "1.6"^^xsd:decimal))Head(DataPropertyAtom(:hasDailyCalorieNeed Variable(<urn:swrl#p>) Variable(<urn:swrl#m>))))
 DLSafeRule(Annotation(rdfs:comment "A food containing an ingredient that triggers the pet's allergy is unsafe.") Annotation(rdfs:label "22_UnsafeFoodForAllergy") Body(ObjectPropertyAtom(:forPetName Variable(<urn:swrl#f>) Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasCondition Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) ClassAtom(:FoodAllergy Variable(<urn:swrl#a>)) ObjectPropertyAtom(:triggeredBy Variable(<urn:swrl#a>) Variable(<urn:swrl#i>)) ObjectPropertyAtom(:hasIngredient Variable(<urn:swrl#f>) Variable(<urn:swrl#i>)))Head(ObjectPropertyAtom(:isUnsafeFor Variable(<urn:swrl#f>) Variable(<urn:swrl#p>))))
-DLSafeRule(Annotation(rdfs:comment "An indoor, neutered, low-activity pet is at risk of obesity.") Annotation(rdfs:label "13_ObesityRiskFromLifestyle") Body(ClassAtom(:Pet Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasLivingEnvironment Variable(<urn:swrl#p>) :indoor) DataPropertyAtom(:hasNeuterStatus Variable(<urn:swrl#p>) "true"^^xsd:boolean) ObjectPropertyAtom(:hasActivityLevel Variable(<urn:swrl#p>) :lowActivity))Head(ObjectPropertyAtom(:hasRiskOf Variable(<urn:swrl#p>) :obesity)))
+DLSafeRule(Annotation(rdfs:comment "An indoor, neutered, low-activity pet is at risk of obesity.") Annotation(rdfs:label "15_ObesityRiskFromLifestyle") Body(ClassAtom(:Pet Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasLivingEnvironment Variable(<urn:swrl#p>) :indoor) DataPropertyAtom(:hasNeuterStatus Variable(<urn:swrl#p>) "true"^^xsd:boolean) ObjectPropertyAtom(:hasActivityLevel Variable(<urn:swrl#p>) :lowActivity))Head(ObjectPropertyAtom(:hasRiskOf Variable(<urn:swrl#p>) :obesity)))
 DLSafeRule(Annotation(rdfs:comment "Any pet under 1 year old is juvenile.") Annotation(rdfs:label "03_JuvenileByAge") Body(ClassAtom(:Pet Variable(<urn:swrl#p>)) DataPropertyAtom(:hasAge Variable(<urn:swrl#p>) Variable(<urn:swrl#a>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#lessThan> Variable(<urn:swrl#a>) "1"^^xsd:integer))Head(ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) :juvenile)))
 DLSafeRule(Annotation(rdfs:comment "Resting energy requirement: RER = 30 x body weight (kg) + 70.") Annotation(rdfs:label "23_CalculateRER") Body(ClassAtom(:Pet Variable(<urn:swrl#p>)) DataPropertyAtom(:hasBodyWeight Variable(<urn:swrl#p>) Variable(<urn:swrl#w>)) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#multiply> Variable(<urn:swrl#x>) Variable(<urn:swrl#w>) "30"^^xsd:integer) BuiltInAtom(<http://www.w3.org/2003/11/swrlb#add> Variable(<urn:swrl#r>) Variable(<urn:swrl#x>) "70"^^xsd:integer))Head(DataPropertyAtom(:hasRER Variable(<urn:swrl#p>) Variable(<urn:swrl#r>))))
 DLSafeRule(Annotation(rdfs:comment "A suitable food that targets the pet's current life stage matches it.") Annotation(rdfs:label "17_FoodMatchesLifeStage") Body(ClassAtom(:PetFood Variable(<urn:swrl#f>)) ObjectPropertyAtom(:forPetName Variable(<urn:swrl#f>) Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasLifeStage Variable(<urn:swrl#p>) Variable(<urn:swrl#l>)) ObjectPropertyAtom(:targetsLifeStage Variable(<urn:swrl#f>) Variable(<urn:swrl#l>)))Head(ObjectPropertyAtom(:matchesLifeStageOf Variable(<urn:swrl#f>) Variable(<urn:swrl#p>))))
@@ -1159,5 +1106,5 @@ DLSafeRule(Annotation(rdfs:comment "A suitable product that treats a condition t
 DLSafeRule(Annotation(rdfs:comment "A suitable product that targets the pet's living environment matches its lifestyle.") Annotation(rdfs:label "18_ProductMatchesEnvironment") Body(ObjectPropertyAtom(:forPetName Variable(<urn:swrl#x>) Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasLivingEnvironment Variable(<urn:swrl#p>) Variable(<urn:swrl#e>)) ObjectPropertyAtom(:targetsLifeStyle Variable(<urn:swrl#x>) Variable(<urn:swrl#e>)))Head(ObjectPropertyAtom(:matchesLifestyleOf Variable(<urn:swrl#x>) Variable(<urn:swrl#p>))))
 DLSafeRule(Annotation(rdfs:comment "A suitable product that addresses a risk the pet has is recommended.") Annotation(rdfs:label "21_RecommendForRisk") Body(ObjectPropertyAtom(:forPetName Variable(<urn:swrl#x>) Variable(<urn:swrl#p>)) ObjectPropertyAtom(:hasRiskOf Variable(<urn:swrl#p>) Variable(<urn:swrl#c>)) ObjectPropertyAtom(:isRecommendedFor Variable(<urn:swrl#x>) Variable(<urn:swrl#c>)))Head(ObjectPropertyAtom(:recommendedForPet Variable(<urn:swrl#x>) Variable(<urn:swrl#p>))))
 DLSafeRule(Annotation(rdfs:comment "A pet inherits the size of its breed.") Annotation(rdfs:label "02_SizeFromBreed") Body(ObjectPropertyAtom(:hasPetSize Variable(<urn:swrl#b>) Variable(<urn:swrl#s>)) ObjectPropertyAtom(:hasBreed Variable(<urn:swrl#p>) Variable(<urn:swrl#b>)))Head(ObjectPropertyAtom(:hasSize Variable(<urn:swrl#p>) Variable(<urn:swrl#s>))))
-DLSafeRule(Annotation(rdfs:comment "A pet inherits the health risks its breed is predisposed to.") Annotation(rdfs:label "12_RiskFromBreed") Body(ObjectPropertyAtom(:isPredisposedTo Variable(<urn:swrl#b>) Variable(<urn:swrl#c>)) ObjectPropertyAtom(:hasBreed Variable(<urn:swrl#p>) Variable(<urn:swrl#b>)))Head(ObjectPropertyAtom(:hasRiskOf Variable(<urn:swrl#p>) Variable(<urn:swrl#c>))))
+DLSafeRule(Annotation(rdfs:comment "A pet inherits the health risks its breed is predisposed to.") Annotation(rdfs:label "14_RiskFromBreed") Body(ObjectPropertyAtom(:isPredisposedTo Variable(<urn:swrl#b>) Variable(<urn:swrl#c>)) ObjectPropertyAtom(:hasBreed Variable(<urn:swrl#p>) Variable(<urn:swrl#b>)))Head(ObjectPropertyAtom(:hasRiskOf Variable(<urn:swrl#p>) Variable(<urn:swrl#c>))))
 )
