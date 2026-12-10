@@ -30,7 +30,6 @@ Declaration(Class(:Dog))
 Declaration(Class(:DogBreed))
 Declaration(Class(:DogProduct))
 Declaration(Class(:DryFood))
-Declaration(Class(:FleaAndTickControl))
 Declaration(Class(:FoodAllergy))
 Declaration(Class(:Grain))
 Declaration(Class(:GrainFreeFood))
@@ -43,12 +42,13 @@ Declaration(Class(:LifeStage))
 Declaration(Class(:Lifestyle))
 Declaration(Class(:LivingEnvironment))
 Declaration(Class(:Meat))
+Declaration(Class(:MedicalFood))
 Declaration(Class(:Person))
+Declaration(Class(:PestControlProduct))
 Declaration(Class(:Pet))
 Declaration(Class(:PetCharacteristics))
 Declaration(Class(:PetFood))
 Declaration(Class(:PetSize))
-Declaration(Class(:PrescriptionDiet))
 Declaration(Class(:Product))
 Declaration(Class(:SeniorFood))
 Declaration(Class(:Shampoo))
@@ -514,10 +514,6 @@ SubClassOf(:DogProduct :Product)
 
 SubClassOf(:DryFood :PetFood)
 
-# Class: :FleaAndTickControl (:FleaAndTickControl)
-
-SubClassOf(:FleaAndTickControl :HealthCareProduct)
-
 # Class: :FoodAllergy (:FoodAllergy)
 
 SubClassOf(:FoodAllergy :HealthCondition)
@@ -570,9 +566,17 @@ SubClassOf(:LivingEnvironment :Lifestyle)
 SubClassOf(:Meat :Ingredient)
 DisjointClasses(:Meat :VegetableAndFruit)
 
+# Class: :MedicalFood (:MedicalFood)
+
+SubClassOf(:MedicalFood :PetFood)
+
 # Class: :Person (:Person)
 
 SubClassOf(:Person owl:Thing)
+
+# Class: :PestControlProduct (:PestControlProduct)
+
+SubClassOf(:PestControlProduct :HealthCareProduct)
 
 # Class: :Pet (:Pet)
 
@@ -589,10 +593,6 @@ SubClassOf(:PetFood :Product)
 # Class: :PetSize (:PetSize)
 
 SubClassOf(:PetSize :PetCharacteristics)
-
-# Class: :PrescriptionDiet (:PrescriptionDiet)
-
-SubClassOf(:PrescriptionDiet :PetFood)
 
 # Class: :Product (:Product)
 
@@ -744,7 +744,7 @@ DataPropertyAssertion(:hasPrice :JointSupplement "450.0"^^xsd:decimal)
 
 # Individual: :KidneyCareCatWet (:KidneyCareCatWet)
 
-ClassAssertion(:PrescriptionDiet :KidneyCareCatWet)
+ClassAssertion(:MedicalFood :KidneyCareCatWet)
 ObjectPropertyAssertion(:hasBrand :KidneyCareCatWet :BrandA)
 ObjectPropertyAssertion(:hasMainProtein :KidneyCareCatWet :chicken)
 ObjectPropertyAssertion(:isRecommendedFor :KidneyCareCatWet :kidneyDisease)
