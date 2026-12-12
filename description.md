@@ -429,7 +429,7 @@ forPetName(?x, ?p) ^ hasRiskOf(?p, ?c) ^ isRecommendedFor(?x, ?c) -> recommended
 
 ### Allergy safety (rule 22)
 
-`hasMainProtein` is a sub-property of `hasIngredient`, so the main protein is also checked. SWRL cannot express negation, so the rule infers what is *unsafe* and the query removes it with `FILTER NOT EXISTS`.
+`hasMainProtein` is a sub-property of `hasIngredient`, so the main protein is also checked. SWRL cannot express negation, so the rule infers what is *unsafe* and the query removes it with `MINUS` or `OPTIONAL` + `FILTER(!BOUND(...))`.
 
 ```
 # 22_UnsafeFoodForAllergy
@@ -468,7 +468,7 @@ hasRiskOf(?p, obesity) ^ hasBreed(?p, ?b) ^ isBreedOf(?b, Cat) ^ hasRER(?p, ?r) 
 
 ## 8. Sample data
 
-The sample data has 25 products, 6 pets (3 cats, 3 dogs), 4 customers and 3 staff. Brands are real; product details are illustrative.
+The sample data has 27 products, 6 pets (3 cats, 3 dogs), 4 customers and 3 staff. Brands are real; product details are illustrative.
 
 ### 8.1 Pet food
 
@@ -490,22 +490,24 @@ The sample data has 25 products, 6 pets (3 cats, 3 dogs), 4 customers and 3 staf
 
 ### 8.2 Other products
 
-| Individual | Class | For | Size | Recommended for | Price (THB) | Brand |
-|---|---|---|---|---|---|---|
-| AdjustableHarnessSmall | CollarAndLeash | Dog | small |  | 320 | Trixie |
-| CatCushionBed | Bed | Cat |  |  | 590 | Trixie |
-| DeSheddingBrush | Brush | Cat, Dog |  | hairball | 290 | FURminator |
-| FleaTickSpotOnCat | PestControlProduct | Cat |  |  | 350 | Virbac |
-| FleaTickSpotOnDog | PestControlProduct | Dog |  |  | 390 | Virbac |
-| JointSupplement | Supplement | Cat, Dog |  | arthritis, hipDysplasia | 450 | Virbac |
-| OatmealShampoo | Shampoo | Cat, Dog |  | drySkin, skinAllergy | 250 | Bearing |
-| OmegaSkinCoatSupplement | Supplement | Cat, Dog |  | drySkin, skinAllergy | 520 | Virbac |
-| OrthopedicDogBed | Bed | Dog | large | arthritis, hipDysplasia | 1290 | Trixie |
-| ProbioticSupplement | Supplement | Cat, Dog |  | sensitiveStomach | 420 | Virbac |
-| RopeToyLarge | Toy | Dog | large |  | 150 | KONG |
-| StainlessBowl | Bowl | Cat, Dog |  |  | 120 | Trixie |
+| Individual | Class | For | Life stage | Size | Recommended for | Price (THB) | Brand |
+|---|---|---|---|---|---|---|---|
+| AdjustableHarnessSmall | CollarAndLeash | Dog |  | small |  | 320 | Trixie |
+| CatCushionBed | Bed | Cat |  |  |  | 590 | Trixie |
+| DeSheddingBrush | Brush | Cat, Dog |  |  | hairball | 290 | FURminator |
+| FleaTickSpotOnCat | PestControlProduct | Cat |  |  |  | 350 | Virbac |
+| FleaTickSpotOnDog | PestControlProduct | Dog |  |  |  | 390 | Virbac |
+| JointSupplement | Supplement | Cat, Dog |  |  | arthritis, hipDysplasia | 450 | Virbac |
+| OatmealShampoo | Shampoo | Cat, Dog |  |  | drySkin, skinAllergy | 250 | Bearing |
+| OmegaSkinCoatSupplement | Supplement | Cat, Dog |  |  | drySkin, skinAllergy | 520 | Virbac |
+| OrthopedicDogBed | Bed | Dog |  | large | arthritis, hipDysplasia | 1290 | Trixie |
+| ProbioticSupplement | Supplement | Cat, Dog |  |  | sensitiveStomach | 420 | Virbac |
+| RopeToyLarge | Toy | Dog |  | large |  | 150 | KONG |
+| SeniorSkinShampoo | Shampoo | Dog | senior |  | skinAllergy |  |  |
+| SeniorSkinTreatment | PestControlProduct | Dog | senior |  | skinAllergy |  |  |
+| StainlessBowl | Bowl | Cat, Dog |  |  |  | 120 | Trixie |
 
-Product pairs (`goesWellWith`, symmetric): CatCushionBed – HairballControlCatTreat; DeSheddingBrush – JointSupplement; DeSheddingBrush – OatmealShampoo; JointSupplement – OrthopedicDogBed; KidneyCareCatWet – StainlessBowl; LightDogChickenWet – StainlessBowl; OatmealShampoo – OmegaSkinCoatSupplement.
+Product pairs (`goesWellWith`, symmetric): CatCushionBed – HairballControlCatTreat; DeSheddingBrush – JointSupplement; DeSheddingBrush – OatmealShampoo; JointSupplement – OrthopedicDogBed; KidneyCareCatWet – StainlessBowl; LightDogChickenWet – StainlessBowl; OatmealShampoo – OmegaSkinCoatSupplement; SeniorSkinShampoo – SeniorSkinTreatment.
 
 ### 8.3 Pets
 
@@ -563,7 +565,7 @@ PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 ### 9.1 Simple competency questions
 
-These are answered from asserted facts alone. No SWRL rule is needed; the reasoner is only used for class membership (for example, a `Bed` is an `Accessory`).
+These are answered from asserted facts alone, with no SWRL rule and no reasoner, so they run in the normal **SPARQL Query** tab. S2 follows `rdfs:subClassOf*` to find every kind of accessory (for example, a `Bed` is an `Accessory`).
 
 **S1. Which products go well with a specific product?**
 
@@ -576,7 +578,10 @@ Result: KidneyCareCatWet, LightDogChickenWet
 **S2. Which accessories suit a pet of a specific size?**
 
 ```sparql
-SELECT DISTINCT ?item WHERE { ?item a :Accessory ; :isSuitableForSize :large . }
+SELECT DISTINCT ?item WHERE {
+  ?item a ?type ; :isSuitableForSize :large .
+  ?type rdfs:subClassOf* :Accessory .
+}
 ```
 
 Result: OrthopedicDogBed, RopeToyLarge
@@ -613,112 +618,178 @@ SELECT DISTINCT ?product ?price WHERE {
 
 ### 9.2 Complex competency questions
 
-These need SWRL rules first. With the rules off, each query returns nothing, because the facts it relies on are never asserted; the rules infer them. The results below were checked by running the ontology's rules over the sample data.
+These need SWRL rules first. With the rules off, each query returns nothing, because the facts it relies on are never asserted; the rules infer them. Run them in the **SNAPQL** (Snap SPARQL) tab after starting Pellet. Snap SPARQL does not support `FILTER NOT EXISTS`, so the queries remove unsafe foods with `MINUS` or with `OPTIONAL` + `FILTER(!BOUND(...))`. The results below were checked by running the ontology's rules over the sample data.
 
-**C1. Which <PetFood> from a specific <Brand> under <price> Baht is safe for a specific <Pet> based on its food allergies and matches its <LifeStage>, and how many grams per day should the pet eat?**
+**C1. Which <HealthCareProduct> and <PetFood> can be paired together for a specific <Pet>, where both are recommended for the pet's health conditions or risks, the food is safe for the pet and matches its <LifeStage>, under a total budget of <price> baht?**
 
-Inferred knowledge used: size (02), life stage (10), suitability (13), life-stage match (17), allergy safety (22), daily calorie need (23, 25).
-
-```sparql
-SELECT ?food ?price ?grams WHERE {
-  ?food a :PetFood ; :hasBrand :PurinaProPlan ; :hasPrice ?price ;
-        :matchesLifeStageOf :Buddy ; :hasCaloriePerKg ?kcal .
-  :Buddy :hasDailyCalorieNeed ?need .
-  FILTER NOT EXISTS { ?food :isUnsafeFor :Buddy }
-  FILTER(?price < 1000)
-  BIND(ROUND(?need / ?kcal * 1000) AS ?grams)
-}
-```
-
-| food | price (THB) | grams/day |
-|---|---|---|
-| AdultDogSalmonDry | 790 | 472 |
-| AdultDogLambGrainFree | 890 | 499 |
-| WeightCareDogLambDry | 950 | 563 |
-
-Buddy needs 1746 kcal per day. Rule 22 marks DentalChew, LightDogChickenWet, SeniorSmallDogChicken unsafe for him because of his chicken allergy.
-
-**C2. Which <DryFood> or <WetFood> is safe for a specific <Pet> based on its food allergies, fits its <LivingEnvironment> or <ActivityLevel>, and is recommended for its health conditions or risks?**
-
-Inferred knowledge used: suitability (12–13), obesity risk (15), lifestyle match (18–19), recommendation (21), allergy safety (22).
+Inferred knowledge used: size (02), life stage (10), suitability (13), risk from breed (14), life-stage match (17), recommendation (20–21), allergy safety (22).
 
 ```sparql
-SELECT DISTINCT ?pet ?food WHERE {
-  ?pet :hasCondition ?allergy . ?allergy a :FoodAllergy .
-  { ?food a :DryFood } UNION { ?food a :WetFood }
-  ?food :matchesLifestyleOf ?pet ; :recommendedForPet ?pet .
-  FILTER NOT EXISTS { ?food :isUnsafeFor ?pet }
-}
-```
-
-| pet | food |
-|---|---|
-| Mali | IndoorCatChickenLight |
-| Momo | LightDogChickenWet |
-
-Buddy also has an allergy, but no food targets his outdoor, high-activity lifestyle.
-
-**C3. Which <GroomingProduct> and <HealthCareProduct> go well together and are both recommended for the health risks of a specific <Pet>?**
-
-Inferred knowledge used: coat type (01), suitability (12–13), risk from breed (14), hairball risk (16), recommendation (21).
-
-```sparql
-SELECT DISTINCT ?pet ?groom ?care WHERE {
-  ?groom a :GroomingProduct ; :goesWellWith ?care ; :recommendedForPet ?pet .
-  ?care a :HealthCareProduct ; :recommendedForPet ?pet .
-}
-```
-
-| pet | grooming product | health-care product |
-|---|---|---|
-| Coco | DeSheddingBrush | JointSupplement |
-| Max | OatmealShampoo | OmegaSkinCoatSupplement |
-
-Coco's hairball risk comes from her long coat (from her breed) plus living indoors; her hip dysplasia risk and Max's skin allergy and hip dysplasia risks come from their breeds.
-
-**C4. Which pets are at risk of obesity, which safe weight-control food is recommended for them, and how many grams per day meet their weight-loss calorie target?**
-
-Inferred knowledge used: obesity risk (14, 15), suitability (12–13), recommendation (21), allergy safety (22), RER (23), weight-loss target (28–29).
-
-```sparql
-SELECT ?pet ?food ?target ?grams WHERE {
-  ?pet :hasRiskOf :obesity ; :hasWeightLossCalorie ?target .
-  ?food a :PetFood ; :isRecommendedFor :obesity ;
-        :recommendedForPet ?pet ; :hasCaloriePerKg ?kcal .
-  FILTER NOT EXISTS { ?food :isUnsafeFor ?pet }
-  BIND(ROUND(?target / ?kcal * 1000) AS ?grams)
-}
-```
-
-| pet | food | target (kcal/day) | grams/day |
-|---|---|---|---|
-| Buddy | WeightCareDogLambDry | 970 | 313 |
-| Mali | IndoorCatChickenLight | 164 | 50 |
-| Momo | LightDogChickenWet | 250 | 278 |
-| Momo | WeightCareDogLambDry | 250 | 81 |
-
-LightDogChickenWet is also a weight-control dog food, but it contains chicken, so rule 22 removes it for Buddy.
-
-**C5. Which <HealthCareProduct> and <PetFood> can be paired together for a specific <Pet>, where both are recommended for the pet's health conditions or risks, the food is safe for the pet and matches its <LifeStage>, under a total budget of <price> baht?**
-
-Inferred knowledge used: size (02), life stage (10), suitability (13), risk from breed (14), recommendation (20–21), life-stage match (17), allergy safety (22).
-
-```sparql
-SELECT ?care ?food ?total WHERE {
-  ?care a :HealthCareProduct ; :recommendedForPet :Buddy ; :hasPrice ?p1 .
-  ?food a :PetFood ; :recommendedForPet :Buddy ; :matchesLifeStageOf :Buddy ; :hasPrice ?p2 .
-  FILTER NOT EXISTS { ?food :isUnsafeFor :Buddy }
-  BIND(?p1 + ?p2 AS ?total)
+SELECT ?care ?food ?total
+WHERE {
+  ?care a :HealthCareProduct ;
+        :recommendedForPet :Buddy ;
+        :hasPrice ?price1 .
+  ?food a :PetFood ;
+        :recommendedForPet :Buddy ;
+        :matchesLifeStageOf :Buddy ;
+        :hasPrice ?price2 .
+  BIND(ABS(?price1 + ?price2) AS ?total)
   FILTER(?total <= 1500)
+  MINUS { ?food :isUnsafeFor :Buddy }
 }
 ```
 
-| health-care product | food | total (THB) |
+| care | food | total (THB) |
 |---|---|---|
 | JointSupplement | AdultDogLambGrainFree | 1340 |
 | JointSupplement | WeightCareDogLambDry | 1400 |
 
-The budget removes JointSupplement + LargeDogBeefDry (2040 THB).
+Buddy's hip dysplasia risk comes from his breed (labrador). The budget removes JointSupplement + LargeDogBeefDry (2040 THB), and rule 22 removes the chicken foods because of his chicken allergy.
+
+**C2. Which <PetFood> from a specific <Brand> is safe for a <Pet> with a <FoodAllergy>, matches their <LifeStage>, and meets their <hasDailyCalorieNeed> within a budget of <price>?**
+
+Inferred knowledge used: size (02), life stage (07, 10), suitability (13), life-stage match (17), allergy safety (22), daily calorie need (23–25).
+
+"Meets the daily calorie need" means one package holds at least one day of the pet's calories (`hasCaloriePerKg` × `hasWeight` ≥ `hasDailyCalorieNeed`).
+
+```sparql
+SELECT DISTINCT ?pet ?allergy ?lifeStage ?food ?price ?need ?packKcal
+WHERE {
+  ?pet rdf:type :Pet ;
+       :hasCondition ?allergy ;
+       :hasLifeStage ?lifeStage ;
+       :hasDailyCalorieNeed ?need .
+  ?allergy rdf:type :FoodAllergy .
+
+  ?food rdf:type :PetFood ;
+        :hasBrand :PurinaProPlan ;
+        :matchesLifeStageOf ?pet ;
+        :hasPrice ?price ;
+        :hasCaloriePerKg ?kcal ;
+        :hasWeight ?weight .
+
+  OPTIONAL {
+    ?food :isUnsafeFor ?unsafePet .
+    FILTER (?unsafePet = ?pet)
+  }
+  FILTER (!BOUND(?unsafePet))
+  BIND((?kcal * ?weight) AS ?packKcal)
+  FILTER (?packKcal >= ?need)
+  FILTER (?price <= 1000)
+}
+ORDER BY ?pet ?price
+```
+
+| pet | allergy | life stage | food | price (THB) | need (kcal/day) | package (kcal) |
+|---|---|---|---|---|---|---|
+| Buddy | chickenAllergy | adult | AdultDogSalmonDry | 790 | 1746 | 9250 |
+| Buddy | chickenAllergy | adult | AdultDogLambGrainFree | 890 | 1746 | 10500 |
+| Buddy | chickenAllergy | adult | WeightCareDogLambDry | 950 | 1746 | 9300 |
+| Momo | beefAllergy | senior | AdultDogSalmonDry | 790 | 400 | 9250 |
+| Momo | beefAllergy | senior | WeightCareDogLambDry | 950 | 400 | 9300 |
+
+Mali also has an allergy, but Purina Pro Plan has no cat food in the sample data.
+
+**C3. Which <PetFood> from a specific <Brand> under <price> Baht is safe for a <Pet> with a <FoodAllergy> and matches its <LifeStage>, and how many grams per day should the pet eat?**
+
+Inferred knowledge used: size (02), life stage (07, 10), suitability (13), life-stage match (17), allergy safety (22), daily calorie need (23–25).
+
+```sparql
+SELECT DISTINCT ?pet ?allergy ?lifeStage ?food ?price ?need ?grams
+WHERE {
+  ?pet rdf:type :Pet ;
+       :hasCondition ?allergy ;
+       :hasLifeStage ?lifeStage ;
+       :hasDailyCalorieNeed ?need .
+  ?allergy rdf:type :FoodAllergy .
+
+  ?food rdf:type :PetFood ;
+        :hasBrand :PurinaProPlan ;
+        :matchesLifeStageOf ?pet ;
+        :hasPrice ?price ;
+        :hasCaloriePerKg ?kcal .
+
+  OPTIONAL {
+    ?food :isUnsafeFor ?unsafePet .
+    FILTER (?unsafePet = ?pet)
+  }
+  FILTER (!BOUND(?unsafePet))
+  FILTER (?price < 1000)
+
+  BIND(ROUND(?need / ?kcal * 1000) AS ?grams)
+}
+ORDER BY ?pet ?price
+```
+
+| pet | allergy | life stage | food | price (THB) | need (kcal/day) | grams/day |
+|---|---|---|---|---|---|---|
+| Buddy | chickenAllergy | adult | AdultDogSalmonDry | 790 | 1746 | 472 |
+| Buddy | chickenAllergy | adult | AdultDogLambGrainFree | 890 | 1746 | 499 |
+| Buddy | chickenAllergy | adult | WeightCareDogLambDry | 950 | 1746 | 563 |
+| Momo | beefAllergy | senior | AdultDogSalmonDry | 790 | 400 | 108 |
+| Momo | beefAllergy | senior | WeightCareDogLambDry | 950 | 400 | 129 |
+
+**C4. Which <GroomingProduct> and <HealthCareProduct> go well together and are both recommended for the health risks of a specific <Pet>, where those products also match the unknown pet's <LifeStage>?**
+
+Inferred knowledge used: size (02), life stage (11), suitability (13), risk from breed (14), recommendation (21).
+
+```sparql
+SELECT DISTINCT ?pet ?groomingProduct ?healthCareProduct ?stage
+WHERE {
+  ?pet :hasLifeStage ?stage .
+
+  ?groomingProduct a :GroomingProduct ;
+                   :forPetName ?pet ;
+                   :recommendedForPet ?pet ;
+                   :targetsLifeStage ?stage ;
+                   :goesWellWith ?healthCareProduct .
+
+  ?healthCareProduct a :HealthCareProduct ;
+                     :forPetName ?pet ;
+                     :recommendedForPet ?pet ;
+                     :targetsLifeStage ?stage .
+}
+```
+
+| pet | grooming product | health-care product | stage |
+|---|---|---|---|
+| Max | SeniorSkinShampoo | SeniorSkinTreatment | senior |
+
+Max is a 7-year-old Golden Retriever. The rules infer that he is large (02), and therefore senior (11), and that he is at risk of skin allergy from his breed (14). Both products are for senior dogs and treat skin allergy, so they match.
+
+**C5. Which <Pet> individuals are at risk of <obesity>, which <PetFood> products are recommended for them and not identified as unsafe, and how many grams per day meet their <hasWeightLossCalorie> target based on the food's <hasCaloriePerKg>?**
+
+Inferred knowledge used: obesity risk (14, 15), suitability (12–13), recommendation (21), allergy safety (22), RER (23), weight-loss target (28–29).
+
+```sparql
+SELECT DISTINCT ?pet ?food ?weightLossCalorie ?caloriePerKg ?gramsPerDay
+WHERE {
+  ?pet :hasRiskOf :obesity .
+  ?pet :hasWeightLossCalorie ?weightLossCalorie .
+  ?food :recommendedForPet ?pet .
+  ?food :isRecommendedFor :obesity .
+  ?food :hasCaloriePerKg ?caloriePerKg .
+
+  OPTIONAL {
+    ?food :isUnsafeFor ?pet .
+    ?food :isUnsafeFor ?unsafePet .
+  }
+  FILTER (!BOUND(?unsafePet))
+
+  BIND(((?weightLossCalorie * 1000.0) / ?caloriePerKg) AS ?rawGrams)
+  BIND((ROUND(?rawGrams * 100.0) / 100.0) AS ?gramsPerDay)
+}
+```
+
+| pet | food | weight-loss target (kcal/day) | kcal/kg | grams/day |
+|---|---|---|---|---|
+| Buddy | WeightCareDogLambDry | 970 | 3100 | 312.9 |
+| Mali | IndoorCatChickenLight | 164 | 3300 | 49.7 |
+| Momo | LightDogChickenWet | 250 | 900 | 277.78 |
+| Momo | WeightCareDogLambDry | 250 | 3100 | 80.65 |
+
+Buddy's obesity risk comes from his breed (14); Mali's and Momo's come from their lifestyle (15). LightDogChickenWet is removed for Buddy because it contains chicken.
 
 ---
 
