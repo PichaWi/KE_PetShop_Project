@@ -144,9 +144,9 @@ These have necessary and sufficient conditions, so the reasoner classifies food 
 
 | Class | Definition | Inferred members (sample data) |
 |---|---|---|
-| GrainFreeFood | `PetFood and (isGrainFree value true)` | AdultDogLambGrainFree, KidneyCareCatWet, LightDogChickenWet |
-| SeniorFood | `PetFood and (targetsLifeStage value senior)` | IndoorCatChickenLight, KidneyCareCatWet, SeniorCatSalmonDry, SeniorSmallDogChicken |
-| WeightControlFood | `PetFood and (isRecommendedFor some WeightCondition)` | IndoorCatChickenLight, LightDogChickenWet |
+| GrainFreeFood | `PetFood and (isGrainFree value true)` | AdultDogLambGrainFree, AdultDogSalmonDry, HairballControlCatTreat, KidneyCareCatWet, LightDogChickenWet, UrinaryCareCatWet |
+| SeniorFood | `PetFood and (targetsLifeStage value senior)` | AdultDogSalmonDry, DentalChew, HairballControlCatTreat, IndoorCatChickenLight, KidneyCareCatWet, SeniorCatSalmonDry, SeniorSmallDogChicken, UrinaryCareCatWet, WeightCareDogLambDry |
+| WeightControlFood | `PetFood and (isRecommendedFor some WeightCondition)` | IndoorCatChickenLight, LightDogChickenWet, WeightCareDogLambDry |
 
 ---
 
@@ -205,15 +205,29 @@ Each group is declared `DifferentIndividuals`, so two values in the same group c
 
 ### 4.5 Brands
 
-| Individual | Class | Purpose |
+The brands are real pet brands, used as individuals of `Brand` (their display names are in `rdfs:label`). The products, prices and nutrient values in this ontology are illustrative sample data, not taken from the brands' catalogs.
+
+| Individual | Brand name | Products in the sample data |
 |---|---|---|
-| BrandA, BrandB | Brand | Sample brands |
+| Bearing | Bearing | OatmealShampoo |
+| FURminator | FURminator | DeSheddingBrush |
+| HillsScienceDiet | Hill's Science Diet | KidneyCareCatWet, UrinaryCareCatWet |
+| Jerhigh | Jerhigh | DentalChew |
+| Kong | KONG | RopeToyLarge |
+| MeO | Me-O | HairballControlCatTreat |
+| PurinaProPlan | Purina Pro Plan | AdultDogLambGrainFree, AdultDogSalmonDry, WeightCareDogLambDry |
+| RoyalCanin | Royal Canin | IndoorCatChickenLight, KittenSalmonDry, LargeDogBeefDry, SeniorCatSalmonDry |
+| SmartHeart | SmartHeart | LightDogChickenWet, SeniorSmallDogChicken |
+| Trixie | Trixie | AdjustableHarnessSmall, CatCushionBed, OrthopedicDogBed, StainlessBowl |
+| Virbac | Virbac | FleaTickSpotOnCat, FleaTickSpotOnDog, JointSupplement, OmegaSkinCoatSupplement, ProbioticSupplement |
 
-### 4.6 Person names
+### 4.6 People
 
-| Class | Individual |
+| Class | Individuals |
 |---|---|
-| Customer | Nida, Somchai |
+| Customer | Somchai, Nida, Ploy, Krit |
+| StoreManager | Kanya |
+| Cashier | Ton, Fah |
 
 ---
 
@@ -287,6 +301,7 @@ These are filled by SWRL rules and must never be asserted by hand.
 | isGrainFree | PetFood | xsd:boolean | | True if the food contains no grain |
 | hasBodyWeight | Pet | xsd:decimal | Functional | Pet's body weight in kg |
 | hasRER | Pet | xsd:decimal | Inferred only | Resting energy requirement in kcal per day |
+| hasWeightLossCalorie | Pet | xsd:decimal | Inferred only, functional | Weight-loss daily calorie target in kcal for a pet at risk of obesity |
 | hasDailyCalorieNeed | Pet | xsd:decimal | Inferred only | Daily energy requirement in kcal per day |
 | hasNeuterStatus | Pet | xsd:boolean | | True if the pet is neutered; used by the obesity and calorie rules |
 
@@ -294,7 +309,7 @@ These are filled by SWRL rules and must never be asserted by hand.
 
 ## 7. SWRL rules
 
-The ontology contains 27 rules. Each rule has a name (`rdfs:label`) and an explanation (`rdfs:comment`), both visible in SWRLTab. The number at the start of each name keeps the rules in order. Run them with **Pellet**; HermiT does not support the `swrlb:` built-ins.
+The ontology contains 29 rules. Each rule has a name (`rdfs:label`) and an explanation (`rdfs:comment`), both visible in SWRLTab. The number at the start of each name keeps the rules in order. Run them with **Pellet**; HermiT does not support the `swrlb:` built-ins.
 
 **Warning:** when a class, property or individual is deleted or renamed by removal in Protégé, every rule that uses it is deleted too, without notice. Check the rule count in SWRLTab after any change.
 
@@ -327,6 +342,8 @@ The ontology contains 27 rules. Each rule has a name (`rdfs:label`) and an expla
 | 25_DailyCalorieIntactDog | Daily calorie need of an intact dog = RER x 1.8. |
 | 26_DailyCalorieNeuteredCat | Daily calorie need of a neutered cat = RER x 1.2. |
 | 27_DailyCalorieIntactCat | Daily calorie need of an intact cat = RER x 1.4. |
+| 28_WeightLossCalorieDog | Weight-loss daily calorie target of a dog at risk of obesity = RER x 1.0. |
+| 29_WeightLossCalorieCat | Weight-loss daily calorie target of a cat at risk of obesity = RER x 0.8. |
 
 ### Breed to coat type and size (rules 01–02)
 
@@ -436,55 +453,106 @@ hasBreed(?p, ?b) ^ isBreedOf(?b, Cat) ^ hasNeuterStatus(?p, true) ^ hasRER(?p, ?
 hasBreed(?p, ?b) ^ isBreedOf(?b, Cat) ^ hasNeuterStatus(?p, false) ^ hasRER(?p, ?r) ^ swrlb:multiply(?m, ?r, 1.4) -> hasDailyCalorieNeed(?p, ?m)
 ```
 
+### Weight-loss calorie target (rules 28–29)
+
+A pet at risk of obesity gets a lower daily calorie target than its normal need: about RER × 1.0 for dogs and RER × 0.8 for cats (approximate values for weight management). These rules build on four earlier steps: the obesity risk (rules 14–15), the animal category from the breed, RER (rule 23) and the normal need (rules 24–27).
+
+```
+# 28_WeightLossCalorieDog
+hasRiskOf(?p, obesity) ^ hasBreed(?p, ?b) ^ isBreedOf(?b, Dog) ^ hasRER(?p, ?r) ^ swrlb:multiply(?t, ?r, 1.0) -> hasWeightLossCalorie(?p, ?t)
+# 29_WeightLossCalorieCat
+hasRiskOf(?p, obesity) ^ hasBreed(?p, ?b) ^ isBreedOf(?b, Cat) ^ hasRER(?p, ?r) ^ swrlb:multiply(?t, ?r, 0.8) -> hasWeightLossCalorie(?p, ?t)
+```
+
 ---
 
 ## 8. Sample data
 
-### 8.1 Products
+The sample data has 25 products, 6 pets (3 cats, 3 dogs), 4 customers and 3 staff. Brands are real; product details are illustrative.
 
-| Individual | Class | For | Life stage | Main protein | Other ingredients | Recommended for | Targets lifestyle | Price (THB) | kcal/kg | Grain-free | Brand |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| SeniorCatSalmonDry | DryFood | Cat | senior | salmon | rice | hairball | | 650 | 3700 | No | BrandA |
-| IndoorCatChickenLight | DryFood | Cat | adult, senior | chicken | rice, pumpkin | obesity, hairball | indoor | 720 | 3300 | No | BrandB |
-| KidneyCareCatWet | MedicalFood | Cat | senior | chicken | | kidneyDisease | | 65 | 1100 | Yes | BrandA |
-| KittenSalmonDry | DryFood | Cat | juvenile | salmon | rice, taurine | | | 420 | 4000 | No | BrandB |
-| AdultDogLambGrainFree | DryFood | Dog | adult | lamb | pumpkin | chickenAllergy, skinAllergy | | 890 | 3500 | Yes | BrandB |
-| LightDogChickenWet | WetFood | Dog | adult | chicken | carrot | obesity | lowActivity | 75 | 900 | Yes | BrandA |
-| LargeDogBeefDry | DryFood | Dog | adult | beef | corn | hipDysplasia | | 1590 | 3600 | No | BrandB |
-| SeniorSmallDogChicken | DryFood | Dog | senior | chicken | rice | dentalPlaque | | 560 | 3500 | No | BrandB |
-| DentalChew | Treat | Dog (small) | | chicken | | dentalPlaque | | 180 | | | BrandB |
-| JointSupplement | Supplement | Dog, Cat | | | | hipDysplasia, arthritis | | 450 | | | BrandB |
-| DeSheddingBrush | Brush | Dog, Cat | | | | hairball | | 290 | | | BrandA |
-| StainlessBowl | Bowl | Dog, Cat | | | | | | 120 | | | BrandB |
-| RopeToyLarge | Toy | Dog (large) | | | | | | 150 | | | BrandB |
+### 8.1 Pet food
 
-`StainlessBowl goesWellWith LightDogChickenWet, KidneyCareCatWet`.
+| Individual | Class | For | Life stage | Main protein | Other ingredients | Recommended for | Targets lifestyle | Price (THB) | kcal/kg | Weight (kg) | Grain-free | Expiry | Brand |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AdultDogLambGrainFree | DryFood | Dog | adult | lamb | pumpkin | chickenAllergy, skinAllergy |  | 890 | 3500 | 3 | Yes | 2027-09-30 | Purina Pro Plan |
+| AdultDogSalmonDry | DryFood | Dog | adult, senior | salmon | pumpkin | sensitiveStomach, skinAllergy |  | 790 | 3700 | 2.5 | Yes | 2027-08-31 | Purina Pro Plan |
+| DentalChew | Treat | Dog | adult, senior | chicken |  | dentalPlaque |  | 180 | 2900 | 0.25 | No | 2027-04-30 | Jerhigh |
+| HairballControlCatTreat | Treat | Cat | adult, senior | salmon | pumpkin | hairball |  | 120 | 3200 | 0.06 | Yes | 2027-06-30 | Me-O |
+| IndoorCatChickenLight | DryFood | Cat | adult, senior | chicken | pumpkin, rice | hairball, obesity | indoor | 720 | 3300 | 2 | No | 2027-06-30 | Royal Canin |
+| KidneyCareCatWet | MedicalFood | Cat | senior | chicken |  | kidneyDisease |  | 65 | 1100 | 0.085 | Yes | 2027-03-31 | Hill's Science Diet |
+| KittenSalmonDry | DryFood | Cat | juvenile | salmon | rice, taurine |  |  | 420 | 4000 | 1 | No | 2027-05-31 | Royal Canin |
+| LargeDogBeefDry | DryFood | Dog | adult | beef | corn | hipDysplasia |  | 1590 | 3600 | 10 | No | 2027-10-31 | Royal Canin |
+| LightDogChickenWet | WetFood | Dog | adult | chicken | carrot | obesity | lowActivity | 75 | 900 | 0.4 | Yes | 2027-02-28 | SmartHeart |
+| SeniorCatSalmonDry | DryFood | Cat | senior | salmon | rice | hairball |  | 650 | 3700 | 1.5 | No | 2027-08-31 | Royal Canin |
+| SeniorSmallDogChicken | DryFood | Dog | senior | chicken | rice | dentalPlaque |  | 560 | 3500 | 1.5 | No | 2027-07-31 | SmartHeart |
+| UrinaryCareCatWet | MedicalFood | Cat | adult, senior | chicken |  | kidneyDisease, urinaryStones |  | 75 | 1000 | 0.156 | Yes | 2027-03-31 | Hill's Science Diet |
+| WeightCareDogLambDry | DryFood | Dog | adult, senior | lamb | carrot, rice | obesity |  | 950 | 3100 | 3 | No | 2027-09-30 | Purina Pro Plan |
 
-### 8.2 Pets
+### 8.2 Other products
 
-Only the **asserted** facts are entered. Everything in the "Inferred" columns is produced by the reasoner.
-
-| Pet | Category (from breed) | Breed | Age | Weight (kg) | Environment | Activity | Neutered | Condition |
-|---|---|---|---|---|---|---|---|---|
-| Mali | Cat | persian | 9 | 4.5 | indoor | lowActivity | true | |
-| Buddy | Dog | labrador | 4 | 30 | outdoor | highActivity | false | chickenAllergy |
-| Momo | Dog | shihTzu | 10 | 6 | indoor | lowActivity | true | |
-| Leo | Cat | siamese | 2 | 4 | outdoor | highActivity | false | |
-
-| Pet | Inferred coat | Inferred size | Inferred life stage | Inferred risks | RER (kcal) | Daily need (kcal) |
+| Individual | Class | For | Size | Recommended for | Price (THB) | Brand |
 |---|---|---|---|---|---|---|
-| Mali | longHair | | senior | hairball, kidneyDisease, obesity | 205 | 246 |
-| Buddy | shortHair | large | adult | obesity, hipDysplasia | 970 | 1746 |
-| Momo | longHair | small | senior | dentalPlaque, obesity | 250 | 400 |
-| Leo | shortHair | | adult | none | 190 | 266 |
+| AdjustableHarnessSmall | CollarAndLeash | Dog | small |  | 320 | Trixie |
+| CatCushionBed | Bed | Cat |  |  | 590 | Trixie |
+| DeSheddingBrush | Brush | Cat, Dog |  | hairball | 290 | FURminator |
+| FleaTickSpotOnCat | PestControlProduct | Cat |  |  | 350 | Virbac |
+| FleaTickSpotOnDog | PestControlProduct | Dog |  |  | 390 | Virbac |
+| JointSupplement | Supplement | Cat, Dog |  | arthritis, hipDysplasia | 450 | Virbac |
+| OatmealShampoo | Shampoo | Cat, Dog |  | drySkin, skinAllergy | 250 | Bearing |
+| OmegaSkinCoatSupplement | Supplement | Cat, Dog |  | drySkin, skinAllergy | 520 | Virbac |
+| OrthopedicDogBed | Bed | Dog | large | arthritis, hipDysplasia | 1290 | Trixie |
+| ProbioticSupplement | Supplement | Cat, Dog |  | sensitiveStomach | 420 | Virbac |
+| RopeToyLarge | Toy | Dog | large |  | 150 | KONG |
+| StainlessBowl | Bowl | Cat, Dog |  |  | 120 | Trixie |
 
-Leo is the control case: an outdoor, active, short-haired cat with no breed predisposition, so no risk rule fires.
+Product pairs (`goesWellWith`, symmetric): CatCushionBed – HairballControlCatTreat; DeSheddingBrush – JointSupplement; DeSheddingBrush – OatmealShampoo; JointSupplement – OrthopedicDogBed; KidneyCareCatWet – StainlessBowl; LightDogChickenWet – StainlessBowl; OatmealShampoo – OmegaSkinCoatSupplement.
+
+### 8.3 Pets
+
+Only the **asserted** facts are entered. Everything in the second table is produced by the reasoner.
+
+| Pet | Breed (category) | Age | Weight (kg) | Environment | Activity | Neutered | Condition | Owner |
+|---|---|---|---|---|---|---|---|---|
+| Mali | persian (Cat) | 9 | 4.5 | indoor | lowActivity | true | fishAllergy | Somchai |
+| Coco | maineCoon (Cat) | 5 | 6.5 | indoor | moderateActivity | true |  | Somchai |
+| Leo | siamese (Cat) | 0 | 1.5 | outdoor | highActivity | false | sensitiveStomach | Krit |
+| Buddy | labrador (Dog) | 4 | 30 | outdoor | highActivity | false | chickenAllergy | Nida |
+| Max | goldenRetriever (Dog) | 7 | 32 | indoor | moderateActivity | true |  | Nida |
+| Momo | shihTzu (Dog) | 10 | 6 | indoor | lowActivity | true | beefAllergy | Ploy |
+
+| Pet | Inferred coat | Inferred size | Inferred life stage | Inferred risks | RER (kcal) | Daily need (kcal) | Weight-loss target (kcal) |
+|---|---|---|---|---|---|---|---|
+| Mali | longHair |  | senior | hairball, kidneyDisease, obesity | 205 | 246 | 164 |
+| Coco | longHair |  | adult | hairball, hipDysplasia | 265 | 318 |  |
+| Leo | shortHair |  | juvenile | none | 115 | 161 |  |
+| Buddy | shortHair | large | adult | hipDysplasia, obesity | 970 | 1746 | 970 |
+| Max | longHair | large | senior | hipDysplasia, skinAllergy | 1030 | 1648 |  |
+| Momo | longHair | small | senior | dentalPlaque, obesity | 250 | 400 | 250 |
+
+Each pet shows something different: Mali and Momo are at risk of obesity from their lifestyle, Buddy from his breed; Coco and Max each have two breed-related risks; Leo is a kitten with no inferred risk. Size is inferred for dogs only, because cat breeds carry no size.
+
+Rules 06, 08 and 09 (adult small dog, adult and senior medium dog) have no matching pet in the sample data, so they do not fire. Adding an adult Pomeranian or a Beagle would show them.
+
+### 8.4 Customers and staff
+
+| Customer | Age | Owns |
+|---|---|---|
+| Somchai | 45 | Coco, Mali |
+| Nida | 34 | Buddy, Max |
+| Ploy | 27 | Momo |
+| Krit | 21 | Leo |
+
+| Staff | Class | Age |
+|---|---|---|
+| Kanya | StoreManager | 38 |
+| Ton | Cashier | 24 |
+| Fah | Cashier | 22 |
 
 ---
 
 ## 9. Competency questions and queries
 
-Queries are written for the **Snap SPARQL** tab in Protégé, which sees inferred facts. All results below were checked against the ontology after running Pellet.
+Queries are written for the **Snap SPARQL** tab in Protégé, which sees inferred facts. All results below were checked by running the ontology's SWRL rules over the sample data.
 
 Every query starts with:
 
@@ -495,7 +563,7 @@ PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 ### 9.1 Simple competency questions
 
-These are answered from asserted facts alone. They still work with the reasoner off, apart from type checks on parent classes such as `PetFood`.
+These are answered from asserted facts alone. No SWRL rule is needed; the reasoner is only used for class membership (for example, a `Bed` is an `Accessory`).
 
 **S1. Which products go well with a specific product?**
 
@@ -508,10 +576,10 @@ Result: KidneyCareCatWet, LightDogChickenWet
 **S2. Which accessories suit a pet of a specific size?**
 
 ```sparql
-SELECT DISTINCT ?toy WHERE { ?toy a :Toy ; :isSuitableForSize :large . }
+SELECT DISTINCT ?item WHERE { ?item a :Accessory ; :isSuitableForSize :large . }
 ```
 
-Result: RopeToyLarge
+Result: OrthopedicDogBed, RopeToyLarge
 
 **S3. Which products are recommended for a specific health condition?**
 
@@ -519,39 +587,138 @@ Result: RopeToyLarge
 SELECT DISTINCT ?product WHERE { ?product :isRecommendedFor :hairball . }
 ```
 
-Result: DeSheddingBrush, IndoorCatChickenLight, SeniorCatSalmonDry
+Result: DeSheddingBrush, HairballControlCatTreat, IndoorCatChickenLight, SeniorCatSalmonDry
 
 **S4. Which products are suitable for both dogs and cats?**
 
 ```sparql
-SELECT DISTINCT ?product WHERE {
-  ?product :forAnimalCategory :Cat , :Dog .
-}
+SELECT DISTINCT ?product WHERE { ?product :forAnimalCategory :Cat , :Dog . }
 ```
 
-Result: DeSheddingBrush, JointSupplement, StainlessBowl
+Result: DeSheddingBrush, JointSupplement, OatmealShampoo, OmegaSkinCoatSupplement, ProbioticSupplement, StainlessBowl
 
 **S5. Which products of a specific brand cost less than a given price?**
 
 ```sparql
 SELECT DISTINCT ?product ?price WHERE {
-  ?product :hasBrand :BrandA ; :hasPrice ?price .
-  FILTER(?price < 500)
+  ?product :hasBrand :RoyalCanin ; :hasPrice ?price .
+  FILTER(?price < 700)
 }
 ```
 
-| product | price |
+| product | price (THB) |
 |---|---|
-| KidneyCareCatWet | 65 |
-| LightDogChickenWet | 75 |
-| DeSheddingBrush | 290 |
-
-
-Result: AdultDogLambGrainFree, KittenSalmonDry, LargeDogBeefDry, SeniorCatSalmonDry
+| KittenSalmonDry | 420 |
+| SeniorCatSalmonDry | 650 |
 
 ### 9.2 Complex competency questions
 
-These need SWRL rules first. With the reasoner off, each query returns nothing.
+These need SWRL rules first. With the rules off, each query returns nothing, because the facts it relies on are never asserted; the rules infer them. The results below were checked by running the ontology's rules over the sample data.
+
+**C1. Which <PetFood> from a specific <Brand> under <price> Baht is safe for a specific <Pet> based on its food allergies and matches its <LifeStage>, and how many grams per day should the pet eat?**
+
+Inferred knowledge used: size (02), life stage (10), suitability (13), life-stage match (17), allergy safety (22), daily calorie need (23, 25).
+
+```sparql
+SELECT ?food ?price ?grams WHERE {
+  ?food a :PetFood ; :hasBrand :PurinaProPlan ; :hasPrice ?price ;
+        :matchesLifeStageOf :Buddy ; :hasCaloriePerKg ?kcal .
+  :Buddy :hasDailyCalorieNeed ?need .
+  FILTER NOT EXISTS { ?food :isUnsafeFor :Buddy }
+  FILTER(?price < 1000)
+  BIND(ROUND(?need / ?kcal * 1000) AS ?grams)
+}
+```
+
+| food | price (THB) | grams/day |
+|---|---|---|
+| AdultDogSalmonDry | 790 | 472 |
+| AdultDogLambGrainFree | 890 | 499 |
+| WeightCareDogLambDry | 950 | 563 |
+
+Buddy needs 1746 kcal per day. Rule 22 marks DentalChew, LightDogChickenWet, SeniorSmallDogChicken unsafe for him because of his chicken allergy.
+
+**C2. Which <DryFood> or <WetFood> is safe for a specific <Pet> based on its food allergies, fits its <LivingEnvironment> or <ActivityLevel>, and is recommended for its health conditions or risks?**
+
+Inferred knowledge used: suitability (12–13), obesity risk (15), lifestyle match (18–19), recommendation (21), allergy safety (22).
+
+```sparql
+SELECT DISTINCT ?pet ?food WHERE {
+  ?pet :hasCondition ?allergy . ?allergy a :FoodAllergy .
+  { ?food a :DryFood } UNION { ?food a :WetFood }
+  ?food :matchesLifestyleOf ?pet ; :recommendedForPet ?pet .
+  FILTER NOT EXISTS { ?food :isUnsafeFor ?pet }
+}
+```
+
+| pet | food |
+|---|---|
+| Mali | IndoorCatChickenLight |
+| Momo | LightDogChickenWet |
+
+Buddy also has an allergy, but no food targets his outdoor, high-activity lifestyle.
+
+**C3. Which <GroomingProduct> and <HealthCareProduct> go well together and are both recommended for the health risks of a specific <Pet>?**
+
+Inferred knowledge used: coat type (01), suitability (12–13), risk from breed (14), hairball risk (16), recommendation (21).
+
+```sparql
+SELECT DISTINCT ?pet ?groom ?care WHERE {
+  ?groom a :GroomingProduct ; :goesWellWith ?care ; :recommendedForPet ?pet .
+  ?care a :HealthCareProduct ; :recommendedForPet ?pet .
+}
+```
+
+| pet | grooming product | health-care product |
+|---|---|---|
+| Coco | DeSheddingBrush | JointSupplement |
+| Max | OatmealShampoo | OmegaSkinCoatSupplement |
+
+Coco's hairball risk comes from her long coat (from her breed) plus living indoors; her hip dysplasia risk and Max's skin allergy and hip dysplasia risks come from their breeds.
+
+**C4. Which pets are at risk of obesity, which safe weight-control food is recommended for them, and how many grams per day meet their weight-loss calorie target?**
+
+Inferred knowledge used: obesity risk (14, 15), suitability (12–13), recommendation (21), allergy safety (22), RER (23), weight-loss target (28–29).
+
+```sparql
+SELECT ?pet ?food ?target ?grams WHERE {
+  ?pet :hasRiskOf :obesity ; :hasWeightLossCalorie ?target .
+  ?food a :PetFood ; :isRecommendedFor :obesity ;
+        :recommendedForPet ?pet ; :hasCaloriePerKg ?kcal .
+  FILTER NOT EXISTS { ?food :isUnsafeFor ?pet }
+  BIND(ROUND(?target / ?kcal * 1000) AS ?grams)
+}
+```
+
+| pet | food | target (kcal/day) | grams/day |
+|---|---|---|---|
+| Buddy | WeightCareDogLambDry | 970 | 313 |
+| Mali | IndoorCatChickenLight | 164 | 50 |
+| Momo | LightDogChickenWet | 250 | 278 |
+| Momo | WeightCareDogLambDry | 250 | 81 |
+
+LightDogChickenWet is also a weight-control dog food, but it contains chicken, so rule 22 removes it for Buddy.
+
+**C5. Which <HealthCareProduct> and <PetFood> can be paired together for a specific <Pet>, where both are recommended for the pet's health conditions or risks, the food is safe for the pet and matches its <LifeStage>, under a total budget of <price> baht?**
+
+Inferred knowledge used: size (02), life stage (10), suitability (13), risk from breed (14), recommendation (20–21), life-stage match (17), allergy safety (22).
+
+```sparql
+SELECT ?care ?food ?total WHERE {
+  ?care a :HealthCareProduct ; :recommendedForPet :Buddy ; :hasPrice ?p1 .
+  ?food a :PetFood ; :recommendedForPet :Buddy ; :matchesLifeStageOf :Buddy ; :hasPrice ?p2 .
+  FILTER NOT EXISTS { ?food :isUnsafeFor :Buddy }
+  BIND(?p1 + ?p2 AS ?total)
+  FILTER(?total <= 1500)
+}
+```
+
+| health-care product | food | total (THB) |
+|---|---|---|
+| JointSupplement | AdultDogLambGrainFree | 1340 |
+| JointSupplement | WeightCareDogLambDry | 1400 |
+
+The budget removes JointSupplement + LargeDogBeefDry (2040 THB).
 
 ---
 

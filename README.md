@@ -14,9 +14,13 @@ Out of scope: other animals, veterinary diagnosis and treatment, live-animal sal
 |---|---|
 | Classes | 49 (3 defined classes) |
 | Object properties | 31 (6 inferred only) |
-| Data properties | 11 (2 inferred only) |
-| SWRL rules | 27 |
-| Individuals | 71 (value individuals + sample data) |
+| Data properties | 12 (3 inferred only) |
+| SWRL rules | 29 |
+| Individuals | 99 (value individuals + sample data) |
+
+## Sample data
+
+25 products from 11 real pet brands (Royal Canin, Hill's Science Diet, Purina Pro Plan, SmartHeart, Me-O, Jerhigh, KONG, FURminator, Virbac, Bearing, Trixie), 6 pets (3 cats, 3 dogs), 4 customers and 3 staff. Product details and prices are illustrative sample data.
 
 ## Class hierarchy
 
@@ -58,11 +62,11 @@ Health conditions and pet characteristics are modeled as **individuals** inside 
 
 **Complex** (need SWRL rules to infer new knowledge before the query can answer)
 
-1. 
-2. 
-3. 
-4. 
-5. 
+1. Which <PetFood> from a specific <Brand> under <price> Baht is safe for a specific <Pet> based on its food allergies and matches its <LifeStage>, and how many grams per day should the pet eat?
+2. Which <DryFood> or <WetFood> is safe for a specific <Pet> based on its food allergies, fits its <LivingEnvironment> or <ActivityLevel>, and is recommended for its health conditions or risks?
+3. Which <GroomingProduct> and <HealthCareProduct> go well together and are both recommended for the health risks of a specific <Pet>?
+4. Which pets are at risk of obesity, which safe weight-control food is recommended for them, and how many grams per day meet their weight-loss calorie target?
+5. Which <HealthCareProduct> and <PetFood> can be paired together for a specific <Pet>, where both are recommended for the pet's health conditions or risks, the food is safe for the pet and matches its <LifeStage>, under a total budget of <price> baht?
 
 The rules, queries and expected results for every question are in [description.md](description.md).
 
