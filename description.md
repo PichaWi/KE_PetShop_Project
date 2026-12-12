@@ -763,22 +763,32 @@ Max is a 7-year-old Golden Retriever. The rules infer that he is large (02), and
 Inferred knowledge used: obesity risk (14, 15), suitability (12–13), recommendation (21), allergy safety (22), RER (23), weight-loss target (28–29).
 
 ```sparql
-SELECT DISTINCT ?pet ?food ?weightLossCalorie ?caloriePerKg ?gramsPerDay
+SELECT DISTINCT ?pet ?food ?weightLossCalorie
+                ?caloriePerKg ?gramsPerDay
 WHERE {
-  ?pet :hasRiskOf :obesity .
-  ?pet :hasWeightLossCalorie ?weightLossCalorie .
-  ?food :recommendedForPet ?pet .
-  ?food :isRecommendedFor :obesity .
-  ?food :hasCaloriePerKg ?caloriePerKg .
+    ?pet :hasRiskOf :obesity .
+    ?pet :hasWeightLossCalorie ?weightLossCalorie .
+    ?food :recommendedForPet ?pet .
+    ?food :isRecommendedFor :obesity .
+    ?food :hasCaloriePerKg ?caloriePerKg .
 
-  OPTIONAL {
-    ?food :isUnsafeFor ?pet .
-    ?food :isUnsafeFor ?unsafePet .
-  }
-  FILTER (!BOUND(?unsafePet))
+    OPTIONAL {
+       
+        ?food :isUnsafeFor ?pet .
+        ?food :isUnsafeFor ?unsafePet .
+    }
 
-  BIND(((?weightLossCalorie * 1000.0) / ?caloriePerKg) AS ?rawGrams)
-  BIND((ROUND(?rawGrams * 100.0) / 100.0) AS ?gramsPerDay)
+    FILTER (!BOUND(?unsafePet))
+
+    BIND (
+        ((?weightLossCalorie * 1000.0) / ?caloriePerKg)
+        AS ?rawGrams
+    )
+
+    BIND (
+        (ROUND(?rawGrams * 100.0) / 100.0)
+        AS ?gramsPerDay
+    )
 }
 ```
 
