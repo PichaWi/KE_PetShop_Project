@@ -62,11 +62,11 @@ Health conditions and pet characteristics are modeled as **individuals** inside 
 
 **Complex** (need SWRL rules to infer new knowledge before the query can answer)
 
-1. Which <HealthCareProduct> and <PetFood> can be paired together for a specific <Pet>, where both are recommended for the pet's health conditions or risks, the food is safe for the pet and matches its <LifeStage>, under a total budget of <price> baht?
-2. Which <PetFood> from a specific <Brand> is safe for a <Pet> with a <FoodAllergy>, matches their <LifeStage>, and meets their <hasDailyCalorieNeed> within a budget of <price>?
-3. Which <PetFood> from a specific <Brand> under <price> Baht is safe for a <Pet> with a <FoodAllergy> and matches its <LifeStage>, and how many grams per day should the pet eat?
-4. Which <GroomingProduct> and <HealthCareProduct> go well together and are both recommended for the health risks of a specific <Pet>, where those products also match the unknown pet's <LifeStage>?
-5. Which <Pet> individuals are at risk of <obesity>, which <PetFood> products are recommended for them and not identified as unsafe, and how many grams per day meet their <hasWeightLossCalorie> target based on the food's <hasCaloriePerKg>?
+1. Which HealthCareProduct and PetFood can be paired together for a specific Pet, where both are recommended for the pet's health conditions or risks, the food is safe for the pet and matches its LifeStage, under a total budget of price baht?
+2. Which PetFood from a specific Brand is safe for a Pet with a FoodAllergy, matches their LifeStage, and meets their hasDailyCalorieNeed within a budget of price?
+3. Which PetFood from a specific Brand under price Baht is safe for a Pet with a FoodAllergy and matches its LifeStage, and how many grams per day should the pet eat?
+4. Which GroomingProduct and HealthCareProduct go well together and are both recommended for the health risks of a specific Pet, where those products also match the unknown pet's LifeStage?
+5. Which Pet individuals are at risk of obesity, which PetFood products are recommended for them and not identified as unsafe, and how many grams per day meet their hasWeightLossCalorie target based on the food's hasCaloriePerKg?
 
 The rules, queries and expected results for every question are in [description.md](description.md).
 
